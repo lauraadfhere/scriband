@@ -1,5 +1,5 @@
 {
-	"name": "libertta-blog",
+	"name": "scriband",
 	"description": "Libertta blog — Astro + Cloudflare Workers, Parse-backed posts.",
 	"cloudflare": {
 		"label": "Astro Framework Starter",
