@@ -71,19 +71,19 @@ const EXPECTED_ROLE: Record<PortalRole, MedicalRole> = {
 
 const NAV: Record<PortalRole, { href: string; label: MedicalKey }[]> = {
 	patient: [
-		{ href: '#overview', label: 'overview' },
-		{ href: '#appointments', label: 'appointments' },
-		{ href: '#consultations', label: 'consultations' },
-		{ href: '#records', label: 'healthRecords' },
+		{ href: '/dashboard/patient', label: 'overview' },
+		{ href: '/appointments', label: 'appointments' },
+		{ href: '/cases', label: 'consultations' },
+		{ href: '/records', label: 'healthRecords' },
 	],
 	doctor: [
-		{ href: '#overview', label: 'overview' },
-		{ href: '#schedule', label: 'schedule' },
+		{ href: '/dashboard/doctor', label: 'overview' },
+		{ href: '/appointments', label: 'schedule' },
 		{ href: '#consultations', label: 'diagnosticCases' },
 		{ href: '#patients', label: 'patients' },
 	],
 	admin: [
-		{ href: '#overview', label: 'overview' },
+		{ href: '/dashboard/admin', label: 'overview' },
 		{ href: '#patients', label: 'patients' },
 		{ href: '#doctors', label: 'doctors' },
 		{ href: '#verification', label: 'verification' },
@@ -269,12 +269,12 @@ function PatientDashboard({ data, token, locale }: { data: DashboardData; token:
 					{appointments.length === 0 ? <Empty>No upcoming appointments.</Empty> : <ul className="divide-y divide-gray-100">{appointments.map((item: any) => <li key={item.id} className="flex items-center justify-between gap-4 px-5 py-4"><div><p className="font-semibold text-gray-900">{item.doctor}</p><p className="mt-1 text-xs text-gray-500">{item.specialty} · {formatDate(item.date)}</p></div><span className="text-xs font-semibold text-teal-700">{titleCase(item.status)}</span></li>)}</ul>}
 				</Section>
 				<Section id="consultations" eyebrow="Diagnostic workflow" title={medicalT(locale, 'consultations')}>
-					{consultations.length === 0 ? <Empty>No consultation cases yet.</Empty> : <ul className="divide-y divide-gray-100">{consultations.map((item: any) => <li key={item.id} className="px-5 py-4"><div className="flex justify-between gap-4"><p className="font-semibold text-gray-900">{item.doctor}</p><span className="text-xs font-semibold text-teal-700">{titleCase(item.status)}</span></div><p className="mt-1 text-xs text-gray-500">{item.specialty} · {formatDate(item.createdAt)}</p></li>)}</ul>}
+					{consultations.length === 0 ? <Empty>No consultation cases yet.</Empty> : <ul className="divide-y divide-gray-100">{consultations.map((item: any) => <li key={item.id}><a href={localizeHref(`/cases/${item.id}`)} className="block px-5 py-4 transition-colors hover:bg-gray-50"><div className="flex justify-between gap-4"><p className="font-semibold text-gray-900">{item.doctor}</p><span className="text-xs font-semibold text-teal-700">{titleCase(item.status)}</span></div><p className="mt-1 text-xs text-gray-500">{item.specialty} · {formatDate(item.createdAt)}</p></a></li>)}</ul>}
 					<CaseFileUpload consultations={consultations} token={token} />
 				</Section>
 			</div>
 			<Section id="records" eyebrow="Clinical history" title={medicalT(locale, 'healthRecords')}>
-				<div className="grid gap-px bg-gray-200 sm:grid-cols-3"><div className="bg-white p-5"><FileHeart className="h-5 w-5 text-teal-700"/><p className="mt-3 font-semibold">Medical records</p><p className="mt-1 text-sm text-gray-500">Diagnoses, treatments, and uploaded documents.</p></div><div className="bg-white p-5"><Pill className="h-5 w-5 text-teal-700"/><p className="mt-3 font-semibold">Prescriptions</p><p className="mt-1 text-sm text-gray-500">Medication instructions and status.</p></div><div className="bg-white p-5"><FlaskConical className="h-5 w-5 text-teal-700"/><p className="mt-3 font-semibold">Laboratory results</p><p className="mt-1 text-sm text-gray-500">Review results shared by your care team.</p></div></div>
+				<div className="grid gap-px bg-gray-200 sm:grid-cols-3"><a href={localizeHref('/records')} className="bg-white p-5 transition-colors hover:bg-teal-50/40"><FileHeart className="h-5 w-5 text-teal-700"/><p className="mt-3 font-semibold">Medical records</p><p className="mt-1 text-sm text-gray-500">Diagnoses, treatments, and uploaded documents.</p></a><a href={localizeHref('/records')} className="bg-white p-5 transition-colors hover:bg-teal-50/40"><Pill className="h-5 w-5 text-teal-700"/><p className="mt-3 font-semibold">Prescriptions</p><p className="mt-1 text-sm text-gray-500">Medication instructions and status.</p></a><a href={localizeHref('/records')} className="bg-white p-5 transition-colors hover:bg-teal-50/40"><FlaskConical className="h-5 w-5 text-teal-700"/><p className="mt-3 font-semibold">Laboratory results</p><p className="mt-1 text-sm text-gray-500">Review results shared by your care team.</p></a></div>
 			</Section>
 		</>
 	);
@@ -310,6 +310,7 @@ function DoctorDashboard({ data, token, locale }: { data: DashboardData; token: 
 function AdminDashboard({ data, patients, doctors, token, reload, locale }: { data: DashboardData; patients: AdminUser[]; doctors: AdminDoctor[]; token: string; reload: () => Promise<void>; locale: string }) {
 	const [updating, setUpdating] = useState('');
 	const stats = data.stats || {};
+	const pendingDoctors = doctors.filter((doctor) => !doctor.verified);
 	async function patch(path: string, body: object, id: string) {
 		setUpdating(id);
 		try { await medicalRequest(path, token, { method: 'PATCH', body: JSON.stringify(body) }); await reload(); }
@@ -329,7 +330,9 @@ function AdminDashboard({ data, patients, doctors, token, reload, locale }: { da
 			<Section id="doctors" eyebrow="Clinical workforce" title={`${medicalT(locale, 'doctors')} (${doctors.length})`}> 
 				{doctors.length === 0 ? <Empty>No doctor accounts found.</Empty> : <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500"><tr><th className="px-5 py-3">Doctor</th><th className="px-5 py-3">Specialty</th><th className="px-5 py-3">Cases</th><th className="px-5 py-3">Status</th><th className="px-5 py-3 text-right">Verification</th></tr></thead><tbody className="divide-y divide-gray-100">{doctors.map((doctor) => <tr key={doctor.id}><td className="px-5 py-4"><p className="font-semibold text-gray-900">{doctor.name}</p><p className="mt-1 text-xs text-gray-500">{doctor.email}</p></td><td className="px-5 py-4 text-gray-600">{doctor.specialty}</td><td className="px-5 py-4 text-gray-600">{doctor.consultations || 0}</td><td className="px-5 py-4"><span className={doctor.verified ? 'text-teal-700' : 'text-amber-700'}>{titleCase(doctor.status)}</span></td><td className="px-5 py-4 text-right"><button className="admin-btn admin-btn-outline" disabled={updating === doctor.id} onClick={() => patch(`admin/doctors/${doctor.id}/verify`, { isVerified: !doctor.verified }, doctor.id)}>{updating === doctor.id ? 'Saving…' : doctor.verified ? 'Revoke' : 'Verify doctor'}</button></td></tr>)}</tbody></table></div>}
 			</Section>
-			<div id="verification" className="scroll-mt-24" />
+			<Section id="verification" eyebrow="Credential review" title={`${medicalT(locale, 'verification')} (${pendingDoctors.length})`}>
+				{pendingDoctors.length === 0 ? <Empty>All doctor accounts are verified.</Empty> : <ul className="divide-y divide-gray-100">{pendingDoctors.map((doctor) => <li key={doctor.id} className="flex items-center justify-between gap-4 px-5 py-4"><div><p className="font-semibold text-gray-900">{doctor.name}</p><p className="mt-1 text-xs text-gray-500">{doctor.specialty} · {doctor.email}</p></div><button className="admin-btn admin-btn-primary" disabled={updating === doctor.id} onClick={() => patch(`admin/doctors/${doctor.id}/verify`, { isVerified: true }, doctor.id)}>{updating === doctor.id ? 'Saving…' : 'Verify doctor'}</button></li>)}</ul>}
+			</Section>
 		</>
 	);
 }
@@ -378,7 +381,7 @@ export function MedicalPortal({ role }: { role: PortalRole }) {
 			<header className="sticky top-0 z-40 w-full bg-black text-white">
 				<div className="mx-auto flex min-h-16 w-full max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
 					<BrandLogo href={`/${role}/portal`} variant="dark" text="Scriband Health" fontSize={30} fontWeight={700} priority />
-					<nav className="admin-header-nav order-3 flex w-full items-center gap-2 overflow-x-auto sm:order-none sm:w-auto" aria-label={medicalT(locale, ROLE_LABEL[role])}>{NAV[role].map((item) => <a key={item.href} href={item.href} className="admin-nav-link whitespace-nowrap text-sm">{medicalT(locale, item.label)}</a>)}</nav>
+					<nav className="admin-header-nav order-3 flex w-full items-center gap-2 overflow-x-auto sm:order-none sm:w-auto" aria-label={medicalT(locale, ROLE_LABEL[role])}>{NAV[role].map((item) => <a key={item.href} href={item.href.startsWith('#') ? item.href : localizeHref(item.href)} className="admin-nav-link whitespace-nowrap text-sm">{medicalT(locale, item.label)}</a>)}</nav>
 					<div className="ml-auto flex items-center gap-3"><span className="hidden text-sm text-white/60 md:inline">{session ? greeting : medicalT(locale, ROLE_LABEL[role])}</span><a href={localizeHref('/')} className="admin-view-blog text-sm">{medicalT(locale, 'healthSite')}</a>{session && <button type="button" onClick={logout} className="text-sm text-white/70 hover:text-white">{medicalT(locale, 'signOut')}</button>}</div>
 				</div>
 			</header>
