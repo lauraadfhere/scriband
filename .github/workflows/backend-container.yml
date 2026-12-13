@@ -1,0 +1,71 @@
+name: Backend container → Cloudflare
+
+# Builds the NestJS backend image and deploys it as a Cloudchamber container.
+# Runs on pushes that touch backend/, or manually via workflow_dispatch.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-container.yml"
+
+env:
+  IMAGE: registry.cloudflare.com/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/scriband-api:latest
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Exchange OAuth refresh token for API token
+        id: token
+        run: |
+          resp=$(curl -sS https://dash.cloudflare.com/oauth2/token \
+            -d "grant_type=refresh_token" \
+            -d "refresh_token=${{ secrets.CLOUDFLARE_REFRESH_TOKEN }}" \
+            -d "client_id=54d11594-84e4-41aa-b438-e81b8fa78ee7")
+          access=$(echo "$resp" | jq -r '.access_token // empty')
+          if [ -z "$access" ]; then
+            echo "OAuth exchange failed"; echo "$resp" | head -5; exit 1
+          fi
+          echo "::add-mask::$access"
+          echo "token=$access" >> "$GITHUB_OUTPUT"
+
+      - name: Install wrangler
+        run: npm install -g wrangler@4
+
+      - name: Build + push image to Cloudflare registry
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ steps.token.outputs.token }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          cd backend
+          wrangler containers build -t "$IMAGE" --push .
+
+      - name: Deploy container (cloudchamber)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ steps.token.outputs.token }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BACKEND_ENV: ${{ secrets.BACKEND_ENV }}
+        run: |
+          # BACKEND_ENV is a multiline KEY=VALUE blob holding the runtime secrets
+          VARS=()
+          while IFS= read -r line; do
+            case "$line" in ''|\#*) continue;; esac
+            VARS+=(--var "$line")
+          done <<< "$BACKEND_ENV"
+
+          existing=$(wrangler cloudchamber list --json 2>/dev/null | jq -r '.[0].id // empty')
+          if [ -n "$existing" ]; then
+            wrangler cloudchamber modify "$existing" \
+              --image "$IMAGE" --instance-type lite --ipv4 "${VARS[@]}"
+          else
+            wrangler cloudchamber create \
+              --image "$IMAGE" --instance-type lite --ipv4 "${VARS[@]}"
+          fi
