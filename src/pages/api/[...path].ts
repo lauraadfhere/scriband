@@ -30,7 +30,7 @@ const HOP_HEADERS = new Set([
 
 function apiOrigin(locals: any): string {
 	const runtimeEnv = locals?.runtime?.env;
-	return (runtimeEnv?.API_ORIGIN || "http://localhost:3001").replace(/\/+$/, "");
+	return (runtimeEnv?.API_ORIGIN || "https://striped-flamingo-166.convex.site").replace(/\/+$/, "");
 }
 
 export const ALL: APIRoute = async ({ request, params, locals }) => {

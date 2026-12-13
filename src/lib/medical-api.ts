@@ -14,7 +14,7 @@ export type MedicalSession = {
 };
 
 const SESSION_KEY = "scriband.health.session";
-const API_URL = (import.meta.env.PUBLIC_API_URL || "http://localhost:3001").replace(/\/$/, "");
+const API_URL = (import.meta.env.PUBLIC_API_URL || "https://striped-flamingo-166.convex.site").replace(/\/$/, "");
 
 export function readMedicalSession(): MedicalSession | null {
 	if (typeof window === "undefined") return null;

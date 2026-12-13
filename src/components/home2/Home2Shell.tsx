@@ -269,6 +269,110 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
           10%, 90% { opacity: 1; transform: translateY(0); }
         }
 
+        @keyframes orbitSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+
+        @keyframes ecgSweep {
+          from { stroke-dashoffset: 1000; }
+          to { stroke-dashoffset: -140; }
+        }
+
+        @keyframes hubPulse {
+          0% { transform: scale(1); opacity: 0.55; }
+          70% { transform: scale(1.7); opacity: 0; }
+          100% { transform: scale(1.7); opacity: 0; }
+        }
+
+        @keyframes floatY {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-9px); }
+        }
+
+        @keyframes nodeGlow {
+          0%, 100% { opacity: 0.85; }
+          50% { opacity: 1; }
+        }
+
+        .hero-grid {
+          display: grid;
+          gap: 2rem;
+        }
+
+        .hero-art {
+          display: none;
+          position: relative;
+        }
+
+        @media (min-width: 1024px) {
+          .hero-grid {
+            grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+            align-items: center;
+            gap: 1.5rem;
+          }
+
+          .hero-art {
+            display: block;
+          }
+        }
+
+        .hero-art svg {
+          display: block;
+          width: 100%;
+          max-width: 480px;
+          height: auto;
+          margin-inline-start: auto;
+        }
+
+        .hero-art .orbit-rotate {
+          transform-origin: 240px 230px;
+          animation: orbitSpin 46s linear infinite;
+        }
+
+        .hero-art .orbit-rotate-rev {
+          transform-origin: 240px 230px;
+          animation: orbitSpin 64s linear infinite reverse;
+        }
+
+        .hero-art .ecg-sweep {
+          stroke-dasharray: 140 860;
+          animation: ecgSweep 4.8s linear infinite;
+        }
+
+        .hero-art .hub-pulse {
+          transform-origin: 240px 230px;
+          animation: hubPulse 3.2s ease-out infinite;
+        }
+
+        .hero-art .float-dot {
+          animation: floatY 5.5s ease-in-out infinite;
+        }
+
+        .hero-art .float-dot-slow {
+          animation: floatY 7.5s ease-in-out infinite;
+        }
+
+        .hero-art .node-breathe {
+          animation: nodeGlow 4s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .hero-heading,
+          .hero-subtitle,
+          .hero-highlight,
+          .hero-highlight .letter,
+          .hero-art .orbit-rotate,
+          .hero-art .orbit-rotate-rev,
+          .hero-art .ecg-sweep,
+          .hero-art .hub-pulse,
+          .hero-art .float-dot,
+          .hero-art .float-dot-slow,
+          .hero-art .node-breathe {
+            animation: none !important;
+          }
+        }
+
         .hero-heading {
           animation: fadeInUp 0.8s ease-out;
         }
@@ -285,7 +389,7 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
         }
 
         .hero-highlight:hover {
-          color: #0a5a76;
+          color: #b8ecf4;
         }
 
         .hero-highlight .letter {
@@ -619,22 +723,25 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
 
         {/* Hero Section */}
         <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-8 sm:px-6 sm:pb-16 sm:pt-10">
+          <div className="hero-grid">
           <div className="max-w-3xl">
             <h1 
               className="hero-heading mb-4 text-4xl font-bold leading-tight tracking-tight sm:text-5xl md:text-6xl"
               style={{
                 fontFamily: 'AlphaLyrae, serif',
-                color: '#066d8a',
+                color: '#4fbad9',
                 fontWeight: 500,
               }}
             >
               {t.hero.titlePrefix}
-              <span className="hero-highlight" style={{ color: '#066d8a' }}>
-                {t.hero.titleHighlight.split('').map((char, i) => (
-                  <span key={i} className="letter" style={{ display: 'inline-block' }}>
-                    {char}
-                  </span>
-                ))}
+              <span className="hero-highlight" style={{ color: '#7dd3d8' }}>
+                {locale === 'ar'
+                  ? t.hero.titleHighlight
+                  : t.hero.titleHighlight.split('').map((char, i) => (
+                      <span key={i} className="letter" style={{ display: 'inline-block' }}>
+                        {char}
+                      </span>
+                    ))}
               </span>
             </h1>
             <p 
@@ -654,13 +761,13 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
                 <span 
                   className="inline-flex items-center text-lg font-bold transition-all duration-300 hover:opacity-80 group"
                   style={{
-                    color: '#066d8a',
+                    color: '#7dd3d8',
                     textDecoration: 'underline',
                   }}
                 >
                   {t.cta.submitCase}
                   <svg className="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform duration-300" 
-                    style={{ color: '#066d8a', transform: 'rotate(-45deg)' }}
+                    style={{ color: '#7dd3d8', transform: 'rotate(-45deg)' }}
                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
@@ -671,19 +778,125 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
                 <span 
                   className="inline-flex items-center text-lg font-bold transition-all duration-300 hover:opacity-80 group"
                   style={{
-                    color: '#066d8a',
+                    color: '#7dd3d8',
                     textDecoration: 'underline',
                   }}
                 >
                   {t.cta.requestConsultation}
                   <svg className="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform duration-300" 
-                    style={{ color: '#066d8a', transform: 'rotate(-45deg)' }}
+                    style={{ color: '#7dd3d8', transform: 'rotate(-45deg)' }}
                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
                 </span>
               </Link>
             </div>
+          </div>
+
+          {/* Hero art — care network diagram */}
+          <div className="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 480 460" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
+              <defs>
+                <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0.32" />
+                  <stop offset="55%" stopColor="#0e7490" stopOpacity="0.12" />
+                  <stop offset="100%" stopColor="#0e7490" stopOpacity="0" />
+                </radialGradient>
+                <linearGradient id="ecgGrad" x1="0" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stopColor="#155e75" />
+                  <stop offset="0.5" stopColor="#5eead4" />
+                  <stop offset="1" stopColor="#155e75" />
+                </linearGradient>
+                <linearGradient id="crossGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#99f0e6" />
+                  <stop offset="1" stopColor="#38b6cf" />
+                </linearGradient>
+              </defs>
+
+              {/* ambient glow */}
+              <circle cx="240" cy="230" r="150" fill="url(#hubGlow)" />
+
+              {/* orbit rings */}
+              <circle cx="240" cy="230" r="205" stroke="#0c4a5c" strokeWidth="1" strokeOpacity="0.45" strokeDasharray="2 10" />
+              <g className="orbit-rotate">
+                <circle cx="240" cy="230" r="186" stroke="#155e75" strokeWidth="1" strokeOpacity="0.55" strokeDasharray="4 14" />
+              </g>
+              <g className="orbit-rotate-rev">
+                <circle cx="240" cy="230" r="96" stroke="#155e75" strokeWidth="1" strokeOpacity="0.6" strokeDasharray="3 9" />
+              </g>
+              <circle cx="240" cy="230" r="152" stroke="#164e63" strokeWidth="1.2" strokeOpacity="0.7" />
+
+              {/* spokes */}
+              <g stroke="#155e75" strokeWidth="1.2" strokeOpacity="0.5">
+                <line x1="240" y1="230" x2="240" y2="75" />
+                <line x1="240" y1="230" x2="387" y2="182" />
+                <line x1="240" y1="230" x2="331" y2="355" />
+                <line x1="240" y1="230" x2="149" y2="355" />
+                <line x1="240" y1="230" x2="93" y2="182" />
+              </g>
+
+              {/* ECG trace — faint base + sweeping pulse */}
+              <path d="M0 230 H140 L158 230 L172 178 L186 282 L200 230 H280 L293 213 L306 230 H480" stroke="#155e75" strokeWidth="2" strokeOpacity="0.35" strokeLinecap="round" strokeLinejoin="round" />
+              <path className="ecg-sweep" d="M0 230 H140 L158 230 L172 178 L186 282 L200 230 H280 L293 213 L306 230 H480" stroke="url(#ecgGrad)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" pathLength="1000" />
+
+              {/* satellites */}
+              {/* heart */}
+              <g className="node-breathe">
+                <circle cx="240" cy="75" r="34" fill="#03161b" stroke="#1e6d84" strokeWidth="1.5" />
+                <path d="M240 88 C229.5 79.5 224.5 74.5 224.5 68.5 C224.5 62.5 228.5 58.5 233.5 58.5 C236.6 58.5 239 60.2 240 62.5 C241 60.2 243.4 58.5 246.5 58.5 C251.5 58.5 255.5 62.5 255.5 68.5 C255.5 74.5 250.5 79.5 240 88 Z" fill="#0d3f4c" stroke="#7dd3d8" strokeWidth="2" strokeLinejoin="round" />
+              </g>
+              {/* globe */}
+              <g className="node-breathe" style={{ animationDelay: '0.8s' }}>
+                <circle cx="387" cy="182" r="34" fill="#03161b" stroke="#1e6d84" strokeWidth="1.5" />
+                <circle cx="387" cy="182" r="13" fill="#0d3f4c" stroke="#7dd3d8" strokeWidth="2" />
+                <ellipse cx="387" cy="182" rx="5.5" ry="13" stroke="#7dd3d8" strokeWidth="1.6" />
+                <line x1="374" y1="182" x2="400" y2="182" stroke="#7dd3d8" strokeWidth="1.6" />
+              </g>
+              {/* records file */}
+              <g className="node-breathe" style={{ animationDelay: '1.6s' }}>
+                <circle cx="331" cy="355" r="34" fill="#03161b" stroke="#1e6d84" strokeWidth="1.5" />
+                <rect x="322" y="344" width="18" height="23" rx="2.5" fill="#0d3f4c" stroke="#7dd3d8" strokeWidth="2" />
+                <path d="M336 344 L340 348.5 V344" stroke="#7dd3d8" strokeWidth="1.6" fill="none" />
+                <line x1="326" y1="353" x2="336" y2="353" stroke="#7dd3d8" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="326" y1="358" x2="336" y2="358" stroke="#7dd3d8" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="326" y1="363" x2="332" y2="363" stroke="#7dd3d8" strokeWidth="1.6" strokeLinecap="round" />
+              </g>
+              {/* messages */}
+              <g className="node-breathe" style={{ animationDelay: '2.4s' }}>
+                <circle cx="149" cy="355" r="34" fill="#03161b" stroke="#1e6d84" strokeWidth="1.5" />
+                <rect x="138" y="347" width="22" height="16" rx="6" fill="#0d3f4c" stroke="#7dd3d8" strokeWidth="2" />
+                <path d="M144 363 L141 369 L151 363" fill="#0d3f4c" stroke="#7dd3d8" strokeWidth="1.6" strokeLinejoin="round" />
+                <line x1="143" y1="353" x2="155" y2="353" stroke="#7dd3d8" strokeWidth="1.4" strokeLinecap="round" />
+                <line x1="143" y1="357" x2="151" y2="357" stroke="#7dd3d8" strokeWidth="1.4" strokeLinecap="round" />
+              </g>
+              {/* shield */}
+              <g className="node-breathe" style={{ animationDelay: '3.2s' }}>
+                <circle cx="93" cy="182" r="34" fill="#03161b" stroke="#1e6d84" strokeWidth="1.5" />
+                <path d="M93 169 L103 173 V182 C103 189 98.5 194 93 197 C87.5 194 83 189 83 182 V173 Z" fill="#0d3f4c" stroke="#7dd3d8" strokeWidth="2" strokeLinejoin="round" />
+                <path d="M88.5 181.5 L92 185 L98.5 178" stroke="#7dd3d8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              </g>
+
+              {/* central hub */}
+              <circle className="hub-pulse" cx="240" cy="230" r="52" stroke="#2dd4bf" strokeWidth="1.5" fill="none" />
+              <circle cx="240" cy="230" r="52" fill="#04191f" stroke="#2dd4bf" strokeWidth="2" strokeOpacity="0.9" />
+              <circle cx="240" cy="230" r="44" stroke="#164e63" strokeWidth="1" strokeDasharray="3 6" />
+              <rect x="232" y="206" width="16" height="48" rx="5" fill="url(#crossGrad)" />
+              <rect x="216" y="222" width="48" height="16" rx="5" fill="url(#crossGrad)" />
+
+              {/* floating accents */}
+              <g stroke="#2dd4bf" strokeWidth="2" strokeLinecap="round" strokeOpacity="0.55">
+                <path className="float-dot" d="M120 108 v10 M115 113 h10" />
+                <path className="float-dot-slow" d="M372 288 v9 M367.5 292.5 h9" />
+              </g>
+              <g fill="#7dd3d8">
+                <circle className="float-dot" cx="98" cy="262" r="3" fillOpacity="0.6" />
+                <circle className="float-dot-slow" cx="352" cy="98" r="3.5" fillOpacity="0.55" />
+                <circle className="float-dot" cx="420" cy="252" r="2.5" fillOpacity="0.5" style={{ animationDelay: '1.2s' }} />
+                <circle className="float-dot-slow" cx="180" cy="410" r="3" fillOpacity="0.45" style={{ animationDelay: '0.7s' }} />
+                <circle className="float-dot" cx="300" cy="44" r="2.5" fillOpacity="0.5" style={{ animationDelay: '2s' }} />
+              </g>
+            </svg>
+          </div>
           </div>
         </div>
 
