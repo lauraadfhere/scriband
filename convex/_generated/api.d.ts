@@ -12,6 +12,7 @@ import type * as data from "../data.js";
 import type * as http from "../http.js";
 import type * as lib from "../lib.js";
 import type * as seed from "../seed.js";
+import type * as seedData from "../seedData.js";
 
 import type {
   ApiFromModules,
@@ -24,6 +25,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   lib: typeof lib;
   seed: typeof seed;
+  seedData: typeof seedData;
 }>;
 
 /**

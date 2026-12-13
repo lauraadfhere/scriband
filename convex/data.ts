@@ -227,13 +227,7 @@ export const listPatientRequests = internalQuery({
 		const out = [];
 		for (const r of reqs) {
 			const { doctor, doctorUser } = await doctorTuple(ctx, r.doctorId);
-			const files = (await filesFor(ctx, r._id)).map((f) => ({
-				id: f._id,
-				trackingId: f.trackingId,
-				fileName: f.fileName,
-				fileType: f.fileType,
-				createdAt: new Date(f._creationTime).toISOString(),
-			}));
+			const files = await filesFor(ctx, r._id);
 			const formatted = formatRequest(r, doctor, doctorUser, files);
 			delete (formatted as any).descriptionHtml;
 			out.push(formatted);

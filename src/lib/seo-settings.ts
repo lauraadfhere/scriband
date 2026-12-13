@@ -19,7 +19,7 @@ const SEO_SETTINGS_KEY = "site-seo";
 
 export const DEFAULT_LOGO_SETTINGS: LogoSettings = {
 	type: "text",
-	imageUrl: "/LOGO.png",
+	imageUrl: "/iconlogo.png",
 	text: "Scriband",
 	fontFamily: "Libertinage",
 	fontSize: 36,
