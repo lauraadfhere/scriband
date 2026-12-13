@@ -410,6 +410,7 @@ export class DashboardService {
       verifiedDoctors,
       pendingDoctors,
       consultations,
+      diagnoses,
       paidThisMonth,
       recentUsers,
     ] = await Promise.all([
@@ -419,6 +420,7 @@ export class DashboardService {
       this.prisma.doctor.count({ where: { isVerified: true } }),
       this.prisma.doctor.count({ where: { isVerified: false } }),
       this.prisma.consultationRequest.count(),
+      this.prisma.consultationRequest.count({ where: { status: { in: ['COMPLETED', 'REPORT_READY'] } } }),
       this.prisma.consultationRequest.aggregate({
         where: { paymentStatus: 'PAID', paidAt: { gte: monthStart } },
         _sum: { quotedPrice: true },
@@ -443,7 +445,8 @@ export class DashboardService {
         activeDoctors: verifiedDoctors,
         pendingDoctors,
         totalDoctors,
-        consultations,
+        totalConsultations: consultations,
+        totalDiagnoses: diagnoses,
         monthlyRevenue: paidThisMonth._sum.quotedPrice || 0,
       },
       pendingActions: [

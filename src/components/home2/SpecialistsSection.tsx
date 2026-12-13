@@ -11,10 +11,10 @@ interface Specialist {
 
 export function SpecialistsSection() {
   const specialists: Specialist[] = [
-    { name: 'Dr. M. Khalid', specialty: 'Cardiology', href: '/patient/consultation/new' },
-    { name: 'Dr. F. Hassan', specialty: 'Pediatrics', href: '/patient/consultation/new' },
-    { name: 'Dr. O. Abdullah', specialty: 'Orthopedics', href: '/patient/consultation/new' },
-    { name: 'Dr. L. Salem', specialty: 'Dermatology', href: '/patient/consultation/new' },
+    { name: 'Dr. M. Khalid', specialty: 'Cardiology', href: '/doctors' },
+    { name: 'Dr. F. Hassan', specialty: 'Pediatrics', href: '/doctors' },
+    { name: 'Dr. O. Abdullah', specialty: 'Orthopedics', href: '/doctors' },
+    { name: 'Dr. L. Salem', specialty: 'Dermatology', href: '/doctors' },
   ];
 
   return (
@@ -55,7 +55,7 @@ export function SpecialistsSection() {
 
         {/* Action Buttons */}
         <div className="text-center px-4 flex flex-col sm:flex-row gap-3 justify-center items-center">
-          <Link href="/patient/consultation/new">
+          <Link href="/consultation/new">
             <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 md:px-8 py-2.5 md:py-3 text-sm md:text-base rounded-full font-semibold transition-colors flex items-center gap-2"
               style={{ backgroundColor: '#066d8a' }}
             >

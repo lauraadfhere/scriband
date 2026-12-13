@@ -139,7 +139,7 @@ export function OurValueLandingPage({
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
-                <Link href="/patient/consultation/new">
+                <Link href="/patient/portal">
                   <Button
                     variant="outline"
                     className="bg-white/80 border-gray-300 text-gray-900 hover:bg-white px-8 py-3 rounded-lg font-semibold"

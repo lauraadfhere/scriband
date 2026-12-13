@@ -1,0 +1,130 @@
+---
+/**
+ * Global page loader — visible while the document loads, hides on `load`,
+ * and re-appears when the user navigates to another internal page.
+ * Included once in AdminLayout so every /[locale]/ page gets it.
+ */
+---
+
+<div id="page-loader" class="page-loader" role="status" aria-label="Loading">
+	<div class="page-loader-inner">
+		<img src="/LOGO.png" alt="Scriband" class="page-loader-logo" width="160" height="48" />
+		<span class="page-loader-ring" aria-hidden="true"></span>
+	</div>
+</div>
+
+<style>
+	.page-loader {
+		position: fixed;
+		inset: 0;
+		z-index: 9999;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: #ffffff;
+		opacity: 1;
+		transition: opacity 0.35s ease;
+	}
+
+	.page-loader.is-hidden {
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.page-loader-inner {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1.5rem;
+	}
+
+	.page-loader-logo {
+		height: 44px;
+		width: auto;
+		animation: loaderPulse 1.6s ease-in-out infinite;
+	}
+
+	.page-loader-ring {
+		width: 42px;
+		height: 42px;
+		border-radius: 50%;
+		border: 3px solid #d7e9ee;
+		border-top-color: #0e7490;
+		animation: loaderSpin 0.8s linear infinite;
+	}
+
+	@keyframes loaderSpin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	@keyframes loaderPulse {
+		0%,
+		100% {
+			opacity: 1;
+		}
+		50% {
+			opacity: 0.55;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.page-loader-ring,
+		.page-loader-logo {
+			animation: none;
+		}
+	}
+</style>
+
+<script is:inline>
+	(function () {
+		var loader = document.getElementById("page-loader");
+		if (!loader) return;
+
+		function hideLoader() {
+			loader.classList.add("is-hidden");
+		}
+
+		function showLoader() {
+			loader.classList.remove("is-hidden");
+		}
+
+		// Hide once the page (and its islands) have loaded
+		if (document.readyState === "complete") {
+			hideLoader();
+		} else {
+			window.addEventListener("load", hideLoader, { once: true });
+			// Safety net: never trap the user behind the loader
+			setTimeout(hideLoader, 5000);
+		}
+
+		// Hide on bfcache restores (back/forward navigation)
+		window.addEventListener("pageshow", function (event) {
+			if (event.persisted) hideLoader();
+		});
+
+		document.addEventListener("astro:page-load", hideLoader);
+
+		// Show the loader as soon as an internal navigation starts
+		document.addEventListener("click", function (event) {
+			var target = event.target;
+			var anchor = target && target.closest ? target.closest("a[href]") : null;
+			if (!anchor) return;
+			if (anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+			var href = anchor.getAttribute("href") || "";
+			if (!href || href.charAt(0) === "#" || href.indexOf("mailto:") === 0 || href.indexOf("tel:") === 0) return;
+			var url;
+			try {
+				url = new URL(anchor.href, window.location.href);
+			} catch (e) {
+				return;
+			}
+			if (url.origin !== window.location.origin) return;
+			if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+			showLoader();
+		});
+
+		window.addEventListener("beforeunload", showLoader);
+	})();
+</script>

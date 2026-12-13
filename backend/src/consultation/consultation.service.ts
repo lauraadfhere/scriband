@@ -1,9 +1,10 @@
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException, ServiceUnavailableException } from '@nestjs/common';
 import { Doctor, User, UserProfile } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService, NotificationType } from '../notifications/notification.service';
 import { AiClinicalService } from '../ai/ai-clinical.service';
 import { AuditService, AuditAction } from '../audit/audit.service';
+import { R2Service } from '../common/services/r2.service';
 import * as crypto from 'crypto';
 import * as fs from 'fs/promises';
 import * as path from 'path';
@@ -17,6 +18,8 @@ interface CreateConsultationRequestDto {
   specialization: string;
   consultationType: 'VIDEO' | 'VOICE' | 'CHAT' | 'IN_PERSON';
   preferredDate?: string;
+  preferredLanguage?: string;
+  preferredTimes?: string;
   reason: string;
   descriptionHtml?: string;
   consentAccepted: boolean;
@@ -56,6 +59,7 @@ export class ConsultationService {
     private notificationService: NotificationService,
     private aiClinicalService: AiClinicalService,
     private auditService: AuditService,
+    private r2Service: R2Service,
   ) {}
 
   async createConsultationRequest(dto: CreateConsultationRequestDto) {
@@ -104,6 +108,8 @@ export class ConsultationService {
         specialization: dto.specialization,
         consultationType: dto.consultationType,
         preferredDate: dto.preferredDate ? new Date(dto.preferredDate) : null,
+        preferredLanguage: dto.preferredLanguage || null,
+        preferredTimes: dto.preferredTimes || null,
         reason: dto.reason,
         descriptionHtml: dto.descriptionHtml || null,
         consentAccepted: dto.consentAccepted,
@@ -528,10 +534,12 @@ export class ConsultationService {
   }
 
   private getMasterKey() {
-    const secret =
-      process.env.FILE_ENCRYPTION_SECRET ||
-      process.env.JWT_SECRET ||
-      'dev-consultation-file-key';
+    const secret = process.env.FILE_ENCRYPTION_SECRET;
+    if (!secret || secret.length < 32) {
+      throw new ServiceUnavailableException(
+        'FILE_ENCRYPTION_SECRET must be configured with at least 32 characters',
+      );
+    }
     return crypto.createHash('sha256').update(secret).digest();
   }
 
@@ -553,9 +561,6 @@ export class ConsultationService {
     return Buffer.concat([decipher.update(data), decipher.final()]);
   }
 
-  private consultationUploadDir(consultationRequestId: string) {
-    return path.join(process.cwd(), 'uploads', 'consultations', consultationRequestId);
-  }
 
   async uploadEncryptedFile(
     consultationRequestId: string,
@@ -582,36 +587,60 @@ export class ConsultationService {
     }
 
     const encryptionKey = crypto.randomBytes(32);
-    const iv = crypto.randomBytes(16);
-    const cipher = crypto.createCipheriv('aes-256-cbc', encryptionKey, iv);
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', encryptionKey, iv);
     const encrypted = Buffer.concat([cipher.update(file.buffer), cipher.final()]);
+    const authenticationTag = cipher.getAuthTag();
 
     const storageId = crypto.randomBytes(16).toString('hex');
-    const dir = this.consultationUploadDir(consultationRequestId);
-    await fs.mkdir(dir, { recursive: true });
-    const diskPath = path.join(dir, `${storageId}.bin`);
-    await fs.writeFile(diskPath, encrypted);
+    const stored = await this.r2Service.uploadFile(
+      encrypted,
+      `${storageId}.bin`,
+      'application/octet-stream',
+      'medical-record',
+      uploadedBy,
+      { consultationRequestId, encrypted: 'true' },
+    );
 
-    const encryptedUrl = `local://${consultationRequestId}/${storageId}.bin`;
+    const encryptedUrl = `r2://${stored.key}`;
     const encryptionKeyHash = this.wrapFileKey(encryptionKey);
+
+    let trackingId = '';
+    for (let attempt = 0; attempt < 5; attempt++) {
+      trackingId = `DOC-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+      const exists = await this.prisma.consultationFile.findUnique({ where: { trackingId } });
+      if (!exists) break;
+    }
 
     const consultationFile = await this.prisma.consultationFile.create({
       data: {
         consultationRequestId,
+        trackingId,
         fileName: file.originalname,
         fileType: file.mimetype,
         fileSize: file.size,
         encryptedUrl,
         encryptionKeyHash,
-        encryptionIv: iv.toString('hex'),
+        encryptionIv: `${iv.toString('hex')}:${authenticationTag.toString('hex')}`,
         uploadedBy,
         isMedicalRecord: this.isMedicalRecord(file.mimetype),
       },
     });
 
+    await this.auditService.log({
+      actorId: uploadedBy,
+      actorRole: isPatientOwner ? 'PATIENT' : 'DOCTOR',
+      action: AuditAction.DOCUMENTS_UPLOADED,
+      resourceType: 'file',
+      resourceId: consultationFile.id,
+      consultationRequestId,
+      metadata: { fileName: file.originalname, fileType: file.mimetype, fileSize: file.size, trackingId },
+    });
+
     return {
       success: true,
       fileId: consultationFile.id,
+      trackingId,
       fileName: file.originalname,
       encrypted: true,
       size: encrypted.length,
@@ -640,37 +669,52 @@ export class ConsultationService {
       throw new ForbiddenException('Access denied to this medical file');
     }
 
-    if (!file.encryptedUrl.startsWith('local://')) {
-      throw new BadRequestException('This file is not available for secure download');
-    }
-
     if (!file.encryptionIv) {
       throw new BadRequestException('File encryption metadata is incomplete');
     }
 
-    const relative = file.encryptedUrl.replace('local://', '');
-    const diskPath = path.join(process.cwd(), 'uploads', 'consultations', ...relative.split('/'));
-
     let encrypted: Buffer;
     try {
-      encrypted = await fs.readFile(diskPath);
+      if (file.encryptedUrl.startsWith('r2://')) {
+        encrypted = await this.r2Service.getFileBuffer(file.encryptedUrl.replace('r2://', ''));
+      } else if (file.encryptedUrl.startsWith('local://')) {
+        // Backward-compatible access for files uploaded before R2 migration.
+        const relative = file.encryptedUrl.replace('local://', '');
+        const diskPath = path.join(process.cwd(), 'uploads', 'consultations', ...relative.split('/'));
+        encrypted = await fs.readFile(diskPath);
+      } else {
+        throw new Error('Unsupported storage location');
+      }
     } catch {
-      throw new NotFoundException('Encrypted file content missing on server');
+      throw new NotFoundException('Encrypted file content missing from private storage');
     }
 
     try {
       const fileKey = this.unwrapFileKey(file.encryptionKeyHash);
-      const decipher = crypto.createDecipheriv(
-        'aes-256-cbc',
-        fileKey,
-        Buffer.from(file.encryptionIv, 'hex'),
-      );
-      const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]);
-      return {
-        buffer: decrypted,
-        fileName: file.fileName,
-        fileType: file.fileType,
-      };
+      const [ivHex, tagHex] = file.encryptionIv.split(':');
+      let decrypted: Buffer;
+
+      if (tagHex) {
+        const decipher = crypto.createDecipheriv('aes-256-gcm', fileKey, Buffer.from(ivHex, 'hex'));
+        decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
+        decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]);
+      } else {
+        // Backward-compatible decryption for legacy AES-CBC files.
+        const decipher = crypto.createDecipheriv('aes-256-cbc', fileKey, Buffer.from(ivHex, 'hex'));
+        decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]);
+      }
+
+      await this.auditService.log({
+        actorId: userId,
+        actorRole: role,
+        action: AuditAction.FILE_DOWNLOADED,
+        resourceType: 'file',
+        resourceId: file.id,
+        consultationRequestId: request.id,
+        metadata: { fileName: file.fileName },
+      });
+
+      return { buffer: decrypted, fileName: file.fileName, fileType: file.fileType };
     } catch {
       throw new BadRequestException('Unable to decrypt medical file');
     }
@@ -681,7 +725,7 @@ export class ConsultationService {
       where: { patient: { userId: patientId } },
       include: {
         doctor: { include: { user: { include: { profile: true } } } },
-        files: { select: { id: true, fileName: true, fileType: true, createdAt: true } },
+        files: { select: { id: true, trackingId: true, fileName: true, fileType: true, createdAt: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -707,7 +751,7 @@ export class ConsultationService {
       },
       include: {
         patient: { include: { user: { include: { profile: true } } } },
-        files: { select: { id: true, fileName: true, fileType: true, createdAt: true } },
+        files: { select: { id: true, trackingId: true, fileName: true, fileType: true, createdAt: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -727,7 +771,7 @@ export class ConsultationService {
       include: {
         patient: { include: { user: { include: { profile: true } } } },
         doctor: { include: { user: { include: { profile: true } } } },
-        files: { select: { id: true, fileName: true, fileType: true, fileSize: true, createdAt: true } },
+        files: { select: { id: true, trackingId: true, fileName: true, fileType: true, fileSize: true, uploadedBy: true, createdAt: true } },
       },
     });
 
@@ -743,6 +787,89 @@ export class ConsultationService {
     return this.formatRequest(request);
   }
 
+  private async assertParticipant(consultationRequestId: string, userId: string, role: string) {
+    const request = await this.prisma.consultationRequest.findUnique({
+      where: { id: consultationRequestId },
+      include: { patient: true, doctor: true },
+    });
+    if (!request) throw new NotFoundException('Request not found');
+    const isPatient = request.patient.userId === userId;
+    const isDoctor = request.doctor?.userId === userId;
+    if (!isPatient && !isDoctor && role !== 'ADMIN') {
+      throw new ForbiddenException('Access denied');
+    }
+    return { request, isPatient, isDoctor };
+  }
+
+  async getMessages(consultationRequestId: string, userId: string, role: string) {
+    await this.assertParticipant(consultationRequestId, userId, role);
+
+    const messages = await this.prisma.consultationMessage.findMany({
+      where: { consultationRequestId },
+      include: {
+        sender: { include: { profile: true } },
+        attachment: { select: { id: true, trackingId: true, fileName: true, fileType: true } },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    // Mark the other party's messages as read
+    await this.prisma.consultationMessage.updateMany({
+      where: { consultationRequestId, senderId: { not: userId }, readAt: null },
+      data: { readAt: new Date() },
+    });
+
+    return {
+      messages: messages.map((message) => ({
+        id: message.id,
+        body: message.body,
+        mine: message.senderId === userId,
+        senderName: `${message.sender.profile?.firstName || ''} ${message.sender.profile?.lastName || ''}`.trim() || message.sender.email,
+        senderRole: message.sender.role,
+        sentAt: message.createdAt,
+        readAt: message.readAt,
+        attachment: message.attachment || null,
+      })),
+    };
+  }
+
+  async postMessage(consultationRequestId: string, userId: string, role: string, body: string, attachmentFileId?: string) {
+    const { request, isPatient } = await this.assertParticipant(consultationRequestId, userId, role);
+
+    if (attachmentFileId) {
+      const attachment = await this.prisma.consultationFile.findFirst({
+        where: { id: attachmentFileId, consultationRequestId },
+      });
+      if (!attachment) throw new BadRequestException('Attachment does not belong to this case');
+    }
+
+    const message = await this.prisma.consultationMessage.create({
+      data: { consultationRequestId, senderId: userId, body, attachmentFileId: attachmentFileId || null },
+    });
+
+    const otherUserId = isPatient ? request.doctor?.userId : request.patient.userId;
+    if (otherUserId) {
+      await this.notificationService.createNotification({
+        userId: otherUserId,
+        type: 'CASE_MESSAGE',
+        title: 'New case message',
+        message: 'You have a new message on a consultation case.',
+        metadata: { consultationRequestId },
+      });
+    }
+
+    await this.auditService.log({
+      actorId: userId,
+      actorRole: role,
+      action: 'CASE_MESSAGE_SENT',
+      resourceType: 'consultation_request',
+      resourceId: consultationRequestId,
+      consultationRequestId,
+    });
+
+    return { id: message.id, sentAt: message.createdAt };
+  }
+
   private formatRequest(req: any) {
     return {
       id: req.id,
@@ -750,8 +877,17 @@ export class ConsultationService {
       specialization: req.specialization,
       consultationType: req.consultationType,
       preferredDate: req.preferredDate,
+      preferredLanguage: req.preferredLanguage,
+      preferredTimes: req.preferredTimes,
       reason: req.reason,
       descriptionHtml: req.descriptionHtml,
+      diagnosisReport: req.diagnosisReport,
+      reportFindings: req.reportFindings,
+      reportRecommendations: req.reportRecommendations,
+      reportPrescriptions: req.reportPrescriptions,
+      reportFollowUp: req.reportFollowUp,
+      reportIssuedAt: req.reportIssuedAt,
+      reportPdfUrl: req.reportPdfUrl,
       status: req.status,
       paymentStatus: req.paymentStatus,
       quotedPrice: req.quotedPrice,

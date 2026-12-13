@@ -10,32 +10,27 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { R2Service } from '../common/services/r2.service';
+import { CloudinaryService } from '../common/services/cloudinary.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller('upload')
 @UseGuards(JwtAuthGuard)
 export class UploadController {
-  constructor(private r2Service: R2Service) {}
+  constructor(
+    private r2Service: R2Service,
+    private cloudinaryService: CloudinaryService,
+  ) {}
 
   /**
    * Upload single file (authenticated users only)
    */
   @Post('single')
   @UseInterceptors(FileInterceptor('file', {
-    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+    limits: { fileSize: 10 * 1024 * 1024 },
     fileFilter: (req, file, cb) => {
-      const allowedTypes = [
-        'application/pdf',
-        'image/jpeg',
-        'image/png',
-        'image/jpg',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      ];
-      if (allowedTypes.includes(file.mimetype)) {
-        cb(null, true);
-      } else {
-        cb(new BadRequestException('Invalid file type. Allowed: PDF, JPEG, PNG, DOCX'), false);
-      }
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (allowedTypes.includes(file.mimetype)) cb(null, true);
+      else cb(new BadRequestException('Only non-clinical JPEG, PNG, and WebP media are allowed'), false);
     },
   }))
   async uploadSingle(@UploadedFile() file: Express.Multer.File, @Request() req) {
@@ -59,24 +54,36 @@ export class UploadController {
   }
 
   /**
+   * Upload non-clinical image/video media to Cloudinary.
+   * Medical documents and PDFs must use consultation/files/upload so they
+   * remain encrypted and private in Cloudflare R2.
+   */
+  @Post('media')
+  @UseInterceptors(FileInterceptor('file', {
+    limits: { fileSize: 25 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+      const allowed = file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/');
+      cb(allowed ? null : new BadRequestException('Only image and video media are allowed'), allowed);
+    },
+  }))
+  async uploadMedia(@UploadedFile() file: Express.Multer.File, @Request() req) {
+    if (!file) throw new BadRequestException('No media file uploaded');
+    return {
+      success: true,
+      media: await this.cloudinaryService.uploadPublicMedia(file, req.user.userId),
+    };
+  }
+
+  /**
    * Upload multiple files (authenticated users only)
    */
   @Post('multiple')
   @UseInterceptors(FilesInterceptor('files', 10, {
-    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB per file
+    limits: { fileSize: 10 * 1024 * 1024 },
     fileFilter: (req, file, cb) => {
-      const allowedTypes = [
-        'application/pdf',
-        'image/jpeg',
-        'image/png',
-        'image/jpg',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      ];
-      if (allowedTypes.includes(file.mimetype)) {
-        cb(null, true);
-      } else {
-        cb(new BadRequestException('Invalid file type'), false);
-      }
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (allowedTypes.includes(file.mimetype)) cb(null, true);
+      else cb(new BadRequestException('Only non-clinical JPEG, PNG, and WebP media are allowed'), false);
     },
   }))
   async uploadMultiple(@UploadedFiles() files: Express.Multer.File[], @Request() req) {

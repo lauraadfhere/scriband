@@ -4,8 +4,53 @@ import { useEffect, useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/routing';
 import { useAuth } from './AuthProvider';
-import { isAdminUser, loginUser, signupUser } from '@/lib/blog/auth';
+import { DEMO_ACCOUNTS, medicalLogin, storeMedicalSession } from '@/lib/medical-api';
 import { SITE_NAME, SIGN_IN_PANEL_SIDE, type SignInPanelSide } from '@/lib/site';
+
+// BILLIANT Healthcare Backend - Authentication functions
+async function loginUser(email: string, password: string) {
+  try {
+    const session = await medicalLogin(email, password);
+    storeMedicalSession(session);
+    return session.user;
+  } catch (error) {
+    throw error;
+  }
+}
+
+async function signupUser(
+  username: string,
+  password: string,
+  email: string,
+  role: string
+) {
+  const API_URL = (import.meta.env.PUBLIC_API_URL || 'http://localhost:3001').replace(/\/$/, '');
+  const response = await fetch(`${API_URL}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username,
+      email,
+      password,
+      role: role.toUpperCase(),
+      firstName: username.split(' ')[0],
+      lastName: username.split(' ')[1] || '',
+    }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Registration failed' }));
+    throw new Error(error.message || 'Could not create account');
+  }
+
+  const { token, user } = await response.json();
+  storeMedicalSession({ token, user });
+  return user;
+}
+
+function isAdminUser(user: any) {
+  return user?.role === 'ADMIN';
+}
 
 type Mode = 'signin' | 'signup';
 type Step = 'providers' | 'email';
@@ -100,10 +145,12 @@ export function SignInModal({ side = SIGN_IN_PANEL_SIDE }: { side?: SignInPanelS
           ? await loginUser(email.trim(), password)
           : await signupUser(username.trim(), password, email.trim(), role);
       login(user);
-      if (isAdminUser(user)) {
-        router.push('/admin');
-      } else if (typeof window !== 'undefined' && !window.location.pathname.includes('/space')) {
-        router.push('/space');
+
+      // Route based on user role
+      if (user.role === 'ADMIN' || user.role === 'DOCTOR' || user.role === 'PATIENT') {
+        router.push(`/dashboard/${String(user.role).toLowerCase()}`);
+      } else {
+        router.push('/');
       }
     } catch (submitError) {
       setError(
@@ -288,6 +335,41 @@ export function SignInModal({ side = SIGN_IN_PANEL_SIDE }: { side?: SignInPanelS
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {mode === 'signin' ? 'Continue with email' : 'Create account'}
               </button>
+
+              {mode === 'signin' && (
+                <div className="border-t border-gray-100 pt-4">
+                  <p className="mb-2 text-center text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    Demo access
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {DEMO_ACCOUNTS.map((account) => (
+                      <button
+                        key={account.key}
+                        type="button"
+                        disabled={submitting}
+                        onClick={async () => {
+                          setEmail(account.email);
+                          setPassword(account.password);
+                          setError('');
+                          setSubmitting(true);
+                          try {
+                            const user = await loginUser(account.email, account.password);
+                            login(user);
+                            router.push(`/dashboard/${String(user.role).toLowerCase()}`);
+                          } catch (demoError) {
+                            setError(demoError instanceof Error ? demoError.message : 'Demo sign-in failed.');
+                          } finally {
+                            setSubmitting(false);
+                          }
+                        }}
+                        className="rounded-lg border border-gray-200 bg-gray-50 px-2 py-2 text-xs font-medium text-gray-700 transition-colors hover:border-[#2a8a8e] hover:bg-teal-50 disabled:opacity-60"
+                      >
+                        {account.label.replace(' demo', '')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </form>
           )}
 

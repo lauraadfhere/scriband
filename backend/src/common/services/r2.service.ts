@@ -119,6 +119,15 @@ export class R2Service {
     return await getSignedUrl(this.s3Client, command, { expiresIn });
   }
 
+  /** Read a private object through the authenticated backend. */
+  async getFileBuffer(key: string): Promise<Buffer> {
+    const response = await this.s3Client.send(
+      new GetObjectCommand({ Bucket: this.bucketName, Key: key }),
+    );
+    if (!response.Body) throw new Error('R2 object body is empty');
+    return Buffer.from(await response.Body.transformToByteArray());
+  }
+
   /**
    * Delete multiple files
    */

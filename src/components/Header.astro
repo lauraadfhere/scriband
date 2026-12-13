@@ -4,8 +4,10 @@ import BrandLogo from "./BrandLogo.astro";
 import HeaderSearch from "./HeaderSearch.astro";
 import LanguageSwitcher from "./LanguageSwitcher.astro";
 import LoginModal from "./LoginModal.astro";
+import PageLoader from "./PageLoader.astro";
 import { getLocaleFromPath, localizedPath, type Locale } from "../i18n/locales";
 import { t } from "../i18n/ui";
+import { medicalT } from "../i18n/medical";
 
 type Props = {
 	locale?: Locale;
@@ -23,8 +25,12 @@ const policiesHref = localizedPath(locale, "/policies/");
 const loginHref = localizedPath(locale, "/login/");
 const adminHref = localizedPath(locale, "/admin/");
 const spaceHref = localizedPath(locale, "/space/");
+const patientPortalHref = localizedPath(locale, "/patient/portal/");
+const doctorsHref = localizedPath(locale, "/doctors/");
+const diagnosisHref = localizedPath(locale, "/consultation/new/");
 ---
 
+<PageLoader />
 <header data-admin-href={adminHref} data-space-href={spaceHref}>
 	<nav>
 		<h2>
@@ -32,9 +38,9 @@ const spaceHref = localizedPath(locale, "/space/");
 		</h2>
 		<div class="internal-links">
 			<HeaderLink href={homeHref}>{t(locale, "nav.home")}</HeaderLink>
-			<HeaderLink href="/patient/consultation/new">Request Diagnosis</HeaderLink>
-			<HeaderLink href="/doctors">Find Doctors</HeaderLink>
-			<HeaderLink href="/patient/consultations">My Consultations</HeaderLink>
+			<HeaderLink href={diagnosisHref}>{medicalT(locale, "requestDiagnosis")}</HeaderLink>
+			<HeaderLink href={doctorsHref}>{medicalT(locale, "findDoctors")}</HeaderLink>
+			<HeaderLink href={patientPortalHref}>{medicalT(locale, "myConsultations")}</HeaderLink>
 			<HeaderLink href={aboutHref}>{t(locale, "nav.about")}</HeaderLink>
 			<HeaderLink href={contactHref}>{t(locale, "nav.contact")}</HeaderLink>
 		</div>
@@ -75,7 +81,7 @@ const spaceHref = localizedPath(locale, "/space/");
 					>
 				</a>
 				<a href="https://x.com/liberttin" target="_blank" rel="noopener noreferrer">
-					<span class="sr-only">Follow Libertta on X</span>
+					<span class="sr-only">Follow Scriband on X</span>
 					<svg viewBox="0 0 16 16" aria-hidden="true" width="28" height="28"
 						><path
 							fill="currentColor"
@@ -98,9 +104,9 @@ const spaceHref = localizedPath(locale, "/space/");
 	<div class="mobile-menu" data-mobile-menu>
 		<div class="mobile-menu-links">
 			<a href={homeHref} class="mobile-menu-link">{t(locale, "nav.home")}</a>
-			<a href="/patient/consultation/new" class="mobile-menu-link">Request Diagnosis</a>
-			<a href="/doctors" class="mobile-menu-link">Find Doctors</a>
-			<a href="/patient/consultations" class="mobile-menu-link">My Consultations</a>
+			<a href={diagnosisHref} class="mobile-menu-link">{medicalT(locale, "requestDiagnosis")}</a>
+			<a href={doctorsHref} class="mobile-menu-link">{medicalT(locale, "findDoctors")}</a>
+			<a href={patientPortalHref} class="mobile-menu-link">{medicalT(locale, "myConsultations")}</a>
 			<a href={aboutHref} class="mobile-menu-link">{t(locale, "nav.about")}</a>
 			<a href={contactHref} class="mobile-menu-link">{t(locale, "nav.contact")}</a>
 			<div class="mobile-menu-actions">
@@ -116,7 +122,7 @@ const spaceHref = localizedPath(locale, "/space/");
 						>
 					</a>
 					<a href="https://x.com/liberttin" target="_blank" rel="noopener noreferrer">
-						<span class="sr-only">Follow Libertta on X</span>
+						<span class="sr-only">Follow Scriband on X</span>
 						<svg viewBox="0 0 16 16" aria-hidden="true" width="28" height="28"
 							><path
 								fill="currentColor"

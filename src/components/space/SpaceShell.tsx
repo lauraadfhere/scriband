@@ -70,7 +70,7 @@ export function SpaceShell({ children }: { children: React.ReactNode }) {
     <div className="admin-shell min-h-screen bg-gray-50">
       <header className="sticky top-0 z-40 w-full bg-black text-white">
         <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 sm:px-6">
-          <BrandLogo href="/space" variant="dark" text="Libertta" fontSize={36} fontWeight={700} />
+          <BrandLogo href="/space" variant="dark" text="Scriband" fontSize={36} fontWeight={700} />
 
           <nav className="admin-header-nav hidden items-center gap-2 sm:flex" aria-label="Space">
             {NAV.map((item) => (

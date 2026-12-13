@@ -25,7 +25,7 @@ export type PoliciesContent = {
 };
 
 const en: PoliciesContent = {
-	description: "Libertta policies, terms, and guidelines",
+	description: "Scriband Health policies, terms, and guidelines",
 	updated: "Last updated: August 20, 2026",
 	navTitle: "Quick navigation",
 	questionsTitle: "Questions or concerns?",
@@ -38,7 +38,7 @@ const en: PoliciesContent = {
 			blocks: [
 				{
 					type: "p",
-					text: "At Libertta, we believe in fostering meaningful conversations and diverse perspectives. Our comment system is designed to facilitate respectful dialogue while maintaining a safe and inclusive environment for all users.",
+					text: "At Scriband Health, we believe in fostering meaningful conversations and diverse perspectives. Our comment system is designed to facilitate respectful dialogue while maintaining a safe and inclusive environment for all users.",
 				},
 				{ type: "h3", text: "General guidelines" },
 				{
@@ -137,7 +137,7 @@ const en: PoliciesContent = {
 			blocks: [
 				{
 					type: "p",
-					text: "By accessing and using Libertta, you agree to be bound by these Terms of Service and all applicable laws and regulations.",
+					text: "By accessing and using Scriband Health, you agree to be bound by these Terms of Service and all applicable laws and regulations.",
 				},
 				{ type: "h3", text: "Acceptable use" },
 				{ type: "p", text: "You agree not to:" },
@@ -184,7 +184,7 @@ const en: PoliciesContent = {
 			blocks: [
 				{
 					type: "p",
-					text: "All content on Libertta, including articles, images, and designs, is protected by copyright law.",
+					text: "All content on Scriband Health, including articles, images, and designs, is protected by copyright law.",
 				},
 				{ type: "h3", text: "DMCA notices" },
 				{
@@ -227,7 +227,7 @@ const en: PoliciesContent = {
 };
 
 const fr: PoliciesContent = {
-	description: "Politiques, conditions et directives de Libertta",
+	description: "Politiques, conditions et directives de Scriband Health",
 	updated: "Dernière mise à jour : 20 août 2026",
 	navTitle: "Navigation rapide",
 	questionsTitle: "Questions ou préoccupations ?",
@@ -240,7 +240,7 @@ const fr: PoliciesContent = {
 			blocks: [
 				{
 					type: "p",
-					text: "Chez Libertta, nous favorisons des conversations utiles et des points de vue variés. Notre système de commentaires vise un dialogue respectueux dans un environnement sûr et inclusif.",
+					text: "Chez Scriband Health, nous favorisons des conversations utiles et des points de vue variés. Notre système de commentaires vise un dialogue respectueux dans un environnement sûr et inclusif.",
 				},
 				{ type: "h3", text: "Règles générales" },
 				{
@@ -319,7 +319,7 @@ const fr: PoliciesContent = {
 			blocks: [
 				{
 					type: "p",
-					text: "En utilisant Libertta, vous acceptez ces conditions et les lois applicables.",
+					text: "En utilisant Scriband Health, vous acceptez ces conditions et les lois applicables.",
 				},
 				{ type: "h3", text: "Usage acceptable" },
 				{
@@ -363,7 +363,7 @@ const fr: PoliciesContent = {
 			blocks: [
 				{
 					type: "p",
-					text: "Tout le contenu de Libertta est protégé par le droit d’auteur. Pour un avis DMCA, contactez dmca@liberttin.blog.",
+					text: "Tout le contenu de Scriband Health est protégé par le droit d’auteur. Pour un avis DMCA, contactez dmca@liberttin.blog.",
 				},
 			],
 		},

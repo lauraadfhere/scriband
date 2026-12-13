@@ -1,4 +1,5 @@
-import AdminPostsPage from "@/app/[locale]/admin/page";
+
+import { MedicalPortal } from "@/components/portal/MedicalPortal";
 import AdminCommentsPage from "@/app/[locale]/admin/comments/page";
 import AdminSubscribersPage from "@/app/[locale]/admin/subscribers/page";
 import AdminAnalyticsPage from "@/app/[locale]/admin/analytics/page";
@@ -11,11 +12,7 @@ import EditPostPage from "@/app/[locale]/admin/posts/[id]/edit/page";
 import { AdminApp } from "@/components/admin/AdminApp";
 
 export function AdminPosts() {
-	return (
-		<AdminApp>
-			<AdminPostsPage />
-		</AdminApp>
-	);
+	return <MedicalPortal role="admin" />;
 }
 
 export function AdminComments() {

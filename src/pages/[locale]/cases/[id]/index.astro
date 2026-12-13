@@ -1,0 +1,14 @@
+---
+import AdminLayout from "../../../../layouts/AdminLayout.astro";
+import { CaseDetailApp } from "../../../../components/health/HealthApps";
+import { resolveLocaleParam } from "../../../../i18n/paths";
+
+export const prerender = false;
+
+const locale = resolveLocaleParam(Astro.params.locale);
+const caseId = Astro.params.id || "";
+---
+
+<AdminLayout locale={locale} titleKey="nav.dashboard">
+	<CaseDetailApp client:only="react" caseId={caseId} />
+</AdminLayout>

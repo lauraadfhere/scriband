@@ -96,6 +96,7 @@ model User {
   notifications Notification[]
   uploadedConsultationFiles ConsultationFile[]
   consentLogs   ConsentLog[]
+  sentMessages  ConsultationMessage[]
   auditLogs     AuditLog[]
 
   @@index([role])
@@ -222,6 +223,8 @@ model ConsultationRequest {
   specialization        String
   consultationType      ConsultationType
   preferredDate         DateTime?
+  preferredLanguage     String?
+  preferredTimes        String?
   reason                String
   descriptionHtml       String?
   // AI intake pre-screen output stored as JSON
@@ -253,6 +256,7 @@ model ConsultationRequest {
   patient               Patient                   @relation(fields: [patientId], references: [id])
   doctor                Doctor?                   @relation(fields: [doctorId], references: [id])
   files                 ConsultationFile[]
+  messages              ConsultationMessage[]
   consentLogs           ConsentLog[]
   auditLogs             AuditLog[]
   review                ConsultationReview?
@@ -289,6 +293,7 @@ model AuditLog {
 model ConsultationFile {
   id                    String              @id @default(uuid())
   consultationRequestId String
+  trackingId            String?             @unique
   fileName              String
   fileType              String
   fileSize              Int
@@ -301,9 +306,29 @@ model ConsultationFile {
 
   consultationRequest   ConsultationRequest @relation(fields: [consultationRequestId], references: [id], onDelete: Cascade)
   uploader              User                @relation(fields: [uploadedBy], references: [id])
+  messageAttachments    ConsultationMessage[]
 
   @@index([consultationRequestId])
   @@map("consultation_files")
+}
+
+// Secure in-case messaging between patient and assigned doctor
+model ConsultationMessage {
+  id                    String              @id @default(uuid())
+  consultationRequestId String
+  senderId              String
+  body                  String
+  attachmentFileId      String?
+  readAt                DateTime?
+  createdAt             DateTime            @default(now())
+
+  consultationRequest   ConsultationRequest @relation(fields: [consultationRequestId], references: [id], onDelete: Cascade)
+  sender                User                @relation(fields: [senderId], references: [id])
+  attachment            ConsultationFile?   @relation(fields: [attachmentFileId], references: [id], onDelete: SetNull)
+
+  @@index([consultationRequestId])
+  @@index([senderId])
+  @@map("consultation_messages")
 }
 
 model ConsentLog {

@@ -4,11 +4,11 @@ import { Link } from '@/i18n/routing';
 
 export function ServicesSection() {
   const services = [
-    { href: '/patient/consultation/new', label: 'Remote Diagnostics' },
+    { href: '/consultation/new', label: 'Remote Diagnostics' },
     { href: '/doctors', label: 'Find Doctors' },
-    { href: '/patient/consultations', label: 'Consultations' },
-    { href: '/patient/medical-records', label: 'Medical Records' },
-    { href: '/patient/dashboard', label: 'Mental Health' },
+    { href: '/consultation/new', label: 'Consultations' },
+    { href: '/records', label: 'Medical Records' },
+    { href: '/assistant', label: 'Mental Health' },
   ];
 
   return (
@@ -29,7 +29,7 @@ export function ServicesSection() {
         {/* Service Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 sm:gap-5 max-w-5xl mx-auto px-2 mb-10">
           {services.map((service) => (
-            <Link key={service.href} href={service.href} className="group">
+            <Link key={service.label} href={service.href} className="group">
               <div className="relative bg-white rounded-lg p-6 sm:p-7 text-center shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 h-full flex flex-col items-center justify-center min-h-[130px] sm:min-h-[145px]">
                 <h3 className="font-black text-gray-900 text-sm sm:text-base">
                   {service.label}

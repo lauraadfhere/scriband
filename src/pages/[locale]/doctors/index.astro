@@ -1,0 +1,12 @@
+---
+import DoctorsPage from "../../../views/DoctorsPage.astro";
+import { localeStaticPaths, resolveLocaleParam } from "../../../i18n/paths";
+
+export function getStaticPaths() {
+	return localeStaticPaths();
+}
+
+const locale = resolveLocaleParam(Astro.params.locale);
+---
+
+<DoctorsPage locale={locale} />

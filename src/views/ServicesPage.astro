@@ -1,0 +1,39 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import CookieBanner from "../components/CookieBanner.astro";
+import { CareServicesSection } from "../components/home2/CareServicesSection";
+import { ServicesSection } from "../components/home2/ServicesSection";
+import { DEFAULT_LOCALE, getDir, type Locale } from "../i18n/locales";
+import { medicalT } from "../i18n/medical";
+
+type Props = { locale?: Locale };
+const locale = Astro.props.locale ?? DEFAULT_LOCALE;
+const dir = getDir(locale);
+---
+
+<!doctype html>
+<html lang={locale} dir={dir}>
+	<head>
+		<BaseHead
+			title={`${medicalT(locale, "healthSite")} | Scriband Health`}
+			description={medicalT(locale, "directoryDescription")}
+			locale={locale}
+		/>
+	</head>
+	<body class="medical-services-page">
+		<Header locale={locale} />
+		<main>
+			<CareServicesSection client:load />
+			<ServicesSection client:load />
+		</main>
+		<Footer locale={locale} />
+		<CookieBanner locale={locale} />
+	</body>
+</html>
+
+<style>
+	.medical-services-page { margin: 0; min-height: 100vh; background: #ffffff; color: #111827; }
+	.medical-services-page main { min-height: 65vh; }
+</style>

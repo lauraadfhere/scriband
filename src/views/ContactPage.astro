@@ -5,6 +5,7 @@ import Footer from "../components/Footer.astro";
 import CookieBanner from "../components/CookieBanner.astro";
 import { DEFAULT_LOCALE, getDir, localizedPath, type Locale } from "../i18n/locales";
 import { t } from "../i18n/ui";
+import { medicalT } from "../i18n/medical";
 import { pageTitle } from "../i18n/title";
 
 type Props = { locale?: Locale };
@@ -13,6 +14,8 @@ const dir = getDir(locale);
 const homeHref = localizedPath(locale, "/");
 const contactHref = localizedPath(locale, "/contact/");
 const aboutHref = localizedPath(locale, "/about/");
+const patientPortalHref = localizedPath(locale, "/patient/portal/");
+const doctorsHref = localizedPath(locale, "/doctors/");
 ---
 
 <!doctype html>
@@ -415,11 +418,11 @@ const aboutHref = localizedPath(locale, "/about/");
 					</h2>
 					
 					<div class="contact-nav-links">
-						<a href={homeHref} class="contact-nav-link">Home</a>
-						<a href="/patient/consultation/new" class="contact-nav-link">Request Consultation</a>
-						<a href="/doctors" class="contact-nav-link">Find Doctors</a>
-						<a href="/patient/medical-records" class="contact-nav-link">Medical Records</a>
-						<a href={localizedPath(locale, "/about/")} class="contact-nav-link">About</a>
+						<a href={homeHref} class="contact-nav-link">{t(locale, "nav.home")}</a>
+						<a href={patientPortalHref} class="contact-nav-link">{medicalT(locale, "requestDiagnosis")}</a>
+						<a href={doctorsHref} class="contact-nav-link">{medicalT(locale, "findDoctors")}</a>
+						<a href={patientPortalHref} class="contact-nav-link">{medicalT(locale, "healthRecords")}</a>
+						<a href={localizedPath(locale, "/about/")} class="contact-nav-link">{t(locale, "nav.about")}</a>
 						<a href={contactHref} class="contact-nav-link">Contact</a>
 					</div>
 

@@ -211,10 +211,10 @@ export default function AboutPage() {
               Whether you're a patient seeking quality care or a healthcare professional looking to make a difference, BILLIANT is here for you.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="/register" className="px-8 py-4 bg-teal-600 text-white font-bold rounded-lg hover:bg-teal-700 transition-colors">
+              <a href="/patient/portal" className="px-8 py-4 bg-teal-600 text-white font-bold rounded-lg hover:bg-teal-700 transition-colors">
                 Get Started as Patient
               </a>
-              <a href="/doctors/register" className="px-8 py-4 bg-black text-white font-bold rounded-lg hover:bg-gray-800 transition-colors">
+              <a href="/contact" className="px-8 py-4 bg-black text-white font-bold rounded-lg hover:bg-gray-800 transition-colors">
                 Join as Healthcare Provider
               </a>
             </div>

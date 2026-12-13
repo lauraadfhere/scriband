@@ -28,6 +28,12 @@ export default defineConfig({
 				!page.includes("/404") &&
 				!page.includes("/login") &&
 				!page.includes("/admin") &&
+				!page.includes("/patient/portal") &&
+				!page.includes("/doctor/portal") &&
+				!page.includes("/dashboard/") &&
+				!page.includes("/cases/") &&
+				!page.includes("/records/") &&
+				!page.includes("/appointments/") &&
 				!page.endsWith("/search/") &&
 				!page.includes("/search/?"),
 			changefreq: "weekly",
@@ -58,6 +64,5 @@ export default defineConfig({
 	server: {
 		port: 3000,
 		host: true,
-		strictPort: true,
 	},
 });

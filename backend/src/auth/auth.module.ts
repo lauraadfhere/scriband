@@ -9,6 +9,16 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { PrismaModule } from '../prisma/prisma.module';
 import { EmailService } from '../email/email.service';
 
+const getAuthProviders = () => {
+  return [
+    AuthService,
+    JwtStrategy,
+    EmailService,
+    // Only include GoogleStrategy if credentials are configured
+    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? GoogleStrategy : null,
+  ].filter(Boolean);
+};
+
 @Module({
   imports: [
     PrismaModule,
@@ -28,7 +38,7 @@ import { EmailService } from '../email/email.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, GoogleStrategy, JwtStrategy, EmailService],
+  providers: getAuthProviders() as any,
   exports: [AuthService],
 })
 export class AuthModule {}

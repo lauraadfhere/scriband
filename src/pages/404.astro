@@ -14,7 +14,7 @@ import { pageTitle } from "../i18n/title";
 const locale: Locale = getLocaleFromPath(Astro.url.pathname) || DEFAULT_LOCALE;
 const dir = getDir(locale);
 const homeHref = localizedPath(locale, "/");
-const consultationHref = localizedPath(locale, "/patient/consultation/new");
+const consultationHref = localizedPath(locale, "/patient/portal/");
 
 Astro.response.status = 404;
 ---

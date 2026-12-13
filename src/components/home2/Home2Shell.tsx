@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Link, useRouter } from '@/i18n/routing';
 import { AccountControl } from '@/components/auth/AccountControl';
-import { useAuth } from '@/components/auth/AuthProvider';
 import { Home2LanguageSwitcher } from '@/components/layout/Home2LanguageSwitcher';
+import { medicalT } from '@/i18n/medical';
+import { t as uiT, type UiKey } from '@/i18n/ui';
 
 const TRANSLATIONS = {
   en: {
@@ -17,7 +18,25 @@ const TRANSLATIONS = {
     },
     cta: { submitCase: 'Submit Case', requestConsultation: 'Request Consultation' },
     header: { join: 'Join' },
-    footer: { tagline: 'Remote patient diagnosis and healthcare at your fingertips.', copyright: 'Copyright. All rights reserved 2026' }
+    menu: [
+      { title: 'Find a Doctor', desc: 'Search doctors by specialty, language, country' },
+      { title: 'Submit Medical Case', desc: 'Upload documents and describe the medical problem' },
+      { title: 'Request Consultation', desc: 'Start a remote consultation request' },
+      { title: 'Medical Records', desc: 'Access uploaded reports, prescriptions, and case history' },
+      { title: 'Appointments', desc: 'View upcoming and previous consultations' },
+      { title: 'AI Health Assistant', desc: 'Initial guidance and help navigating the platform' },
+      { title: 'Privacy & Security', desc: 'Explain document protection and privacy' },
+      { title: 'Global Care', desc: 'Access healthcare professionals internationally' },
+    ],
+    footer: {
+      tagline: 'Remote patient diagnosis and healthcare at your fingertips.',
+      copyright: 'Copyright. All rights reserved 2026',
+      platform: 'Platform', company: 'Company', legal: 'Legal',
+      services: 'Services', policies: 'Policies', privacy: 'Privacy & Security',
+      terms: 'Terms of Service', cookies: 'Cookie Policy', dataProtection: 'Data Protection',
+      blog: 'Blog', signIn: 'Sign In', myCases: 'My Cases',
+      emergency: 'Not for emergencies — call your local emergency number immediately.',
+    }
   },
   ar: {
     nav: { home: 'الرئيسية', requestConsultation: 'طلب استشارة', findDoctors: 'البحث عن أطباء', medicalRecords: 'السجلات الطبية', about: 'حول', contact: 'اتصل بنا' },
@@ -28,7 +47,25 @@ const TRANSLATIONS = {
     },
     cta: { submitCase: 'تقديم الحالة', requestConsultation: 'طلب استشارة' },
     header: { join: 'انضم' },
-    footer: { tagline: 'التشخيص الطبي عن بعد والرعاية الصحية في متناول يديك.', copyright: 'حقوق النشر. جميع الحقوق محفوظة 2026' }
+    menu: [
+      { title: 'البحث عن طبيب', desc: 'ابحث عن أطباء حسب التخصص واللغة والبلد' },
+      { title: 'تقديم حالة طبية', desc: 'حمّل المستندات وصف المشكلة الطبية' },
+      { title: 'طلب استشارة', desc: 'ابدأ طلب استشارة عن بعد' },
+      { title: 'السجلات الطبية', desc: 'اطلع على التقارير والوصفات وسجل الحالات' },
+      { title: 'المواعيد', desc: 'عرض الاستشارات القادمة والسابقة' },
+      { title: 'المساعد الصحي الذكي', desc: 'إرشادات أولية ومساعدة في التنقل' },
+      { title: 'الخصوصية والأمان', desc: 'حماية المستندات والخصوصية' },
+      { title: 'الرعاية العالمية', desc: 'الوصول إلى متخصصين دوليًا' },
+    ],
+    footer: {
+      tagline: 'التشخيص الطبي عن بعد والرعاية الصحية في متناول يديك.',
+      copyright: 'حقوق النشر. جميع الحقوق محفوظة 2026',
+      platform: 'المنصة', company: 'الشركة', legal: 'قانوني',
+      services: 'الخدمات', policies: 'السياسات', privacy: 'الخصوصية والأمان',
+      terms: 'شروط الخدمة', cookies: 'سياسة ملفات تعريف الارتباط', dataProtection: 'حماية البيانات',
+      blog: 'المدونة', signIn: 'تسجيل الدخول', myCases: 'حالاتي',
+      emergency: 'ليس لحالات الطوارئ — اتصل برقم الطوارئ المحلي فورًا.',
+    }
   },
   fr: {
     nav: { home: 'Accueil', requestConsultation: 'Demander une Consultation', findDoctors: 'Trouver des Médecins', medicalRecords: 'Dossiers Médicaux', about: 'À Propos', contact: 'Contact' },
@@ -39,15 +76,33 @@ const TRANSLATIONS = {
     },
     cta: { submitCase: 'Soumettre un Cas', requestConsultation: 'Demander une Consultation' },
     header: { join: 'Rejoindre' },
-    footer: { tagline: 'Diagnostic de patients à distance et soins de santé à votre portée.', copyright: 'Droits d\'auteur. Tous droits réservés 2026' }
+    menu: [
+      { title: 'Trouver un médecin', desc: 'Rechercher par spécialité, langue, pays' },
+      { title: 'Soumettre un cas médical', desc: 'Téléversez des documents et décrivez le problème' },
+      { title: 'Demander une consultation', desc: 'Démarrez une demande de consultation à distance' },
+      { title: 'Dossiers médicaux', desc: 'Accédez aux rapports, ordonnances et historique' },
+      { title: 'Rendez-vous', desc: 'Consultations à venir et passées' },
+      { title: 'Assistant santé IA', desc: 'Orientation initiale et aide à la navigation' },
+      { title: 'Confidentialité et sécurité', desc: 'Protection des documents et de la vie privée' },
+      { title: 'Soins internationaux', desc: 'Accédez à des professionnels à l\'étranger' },
+    ],
+    footer: {
+      tagline: 'Diagnostic de patients à distance et soins de santé à votre portée.',
+      copyright: 'Droits d\'auteur. Tous droits réservés 2026',
+      platform: 'Plateforme', company: 'Société', legal: 'Mentions légales',
+      services: 'Services', policies: 'Politiques', privacy: 'Confidentialité et sécurité',
+      terms: 'Conditions d\'utilisation', cookies: 'Politique de cookies', dataProtection: 'Protection des données',
+      blog: 'Blog', signIn: 'Se connecter', myCases: 'Mes cas',
+      emergency: 'Pas pour les urgences — appelez immédiatement votre numéro d\'urgence local.',
+    }
   }
 };
 
 const NAV = [
   { href: '/', label: 'nav.home' },
-  { href: '/patient/consultation/new', label: 'nav.requestConsultation' },
+  { href: '/consultation/new', label: 'nav.requestConsultation' },
   { href: '/doctors', label: 'nav.findDoctors' },
-  { href: '/patient/medical-records', label: 'nav.medicalRecords' },
+  { href: '/records', label: 'nav.medicalRecords' },
   { href: '/about', label: 'nav.about' },
   { href: '/contact', label: 'nav.contact' },
 ] as const;
@@ -55,7 +110,6 @@ const NAV = [
 /** Healthcare hero header with healthcare branding */
 export function Home2Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const { openSignIn } = useAuth();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -63,9 +117,16 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
 
   // Detect current locale from pathname
   const pathname = typeof window !== 'undefined' ? window.location.pathname : '/en/';
-  const localeMatch = pathname.match(/^\/(en|ar|fr)(\/|$)/);
-  const locale = (localeMatch ? localeMatch[1] : 'en') as 'en' | 'ar' | 'fr';
-  const t = TRANSLATIONS[locale];
+  const localeMatch = pathname.match(/^\/(en|fr|es|de|ru|zh|ja|ar|hi|pt)(\/|$)/);
+  const locale = localeMatch ? localeMatch[1] : 'en';
+  const t = TRANSLATIONS[locale as keyof typeof TRANSLATIONS] ?? TRANSLATIONS.en;
+  const navLabel = (label: string) => {
+    const key = label.split('.')[1];
+    if (key === 'requestConsultation') return medicalT(locale, 'requestDiagnosis');
+    if (key === 'findDoctors') return medicalT(locale, 'findDoctors');
+    if (key === 'medicalRecords') return medicalT(locale, 'healthRecords');
+    return uiT(locale, `nav.${key}` as UiKey);
+  };
 
   const handleSearch = (event: React.FormEvent) => {
     event.preventDefault();
@@ -90,7 +151,7 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
     { 
       title: 'Submit Medical Case', 
       desc: 'Upload documents and describe the medical problem', 
-      href: '/patient/consultation/new',
+      href: '/cases/new',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -100,7 +161,7 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
     { 
       title: 'Request Consultation', 
       desc: 'Start a remote consultation request', 
-      href: '/patient/consultation/new',
+      href: '/consultation/new',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
@@ -110,7 +171,7 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
     { 
       title: 'Medical Records', 
       desc: 'Access uploaded reports, prescriptions, and case history', 
-      href: '/patient/medical-records',
+      href: '/records',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -120,7 +181,7 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
     { 
       title: 'Appointments', 
       desc: 'View upcoming and previous consultations', 
-      href: '/patient/appointments',
+      href: '/appointments',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -130,7 +191,7 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
     { 
       title: 'AI Health Assistant', 
       desc: 'Initial guidance and help navigating the platform', 
-      href: '/patient/dashboard',
+      href: '/assistant',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
@@ -140,7 +201,7 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
     { 
       title: 'Privacy & Security', 
       desc: 'Explain document protection and privacy', 
-      href: '/policies',
+      href: '/privacy',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -150,7 +211,7 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
     { 
       title: 'Global Care', 
       desc: 'Access healthcare professionals internationally', 
-      href: '/doctors',
+      href: '/global-care',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -279,7 +340,7 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
         .dropdown-menu {
           position: absolute;
           top: calc(100% + 0.5rem);
-          right: 0;
+          inset-inline-end: 0;
           background: white;
           border-radius: 8px;
           box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
@@ -329,6 +390,27 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
           color: #666;
           line-height: 1.3;
         }
+
+        [dir="rtl"] .dropdown-menu {
+          text-align: right;
+        }
+
+        [dir="rtl"] .dropdown-item > a > div {
+          flex-direction: row-reverse;
+        }
+
+        .home2-nav-link {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          font-weight: 600;
+          font-size: 0.95rem;
+          letter-spacing: 0.3px;
+          text-transform: capitalize;
+        }
+
+        .home2-nav-link:hover {
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
       `}</style>
 
       <header className="relative z-40 w-full bg-black text-white">
@@ -349,14 +431,13 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
               aria-label="Main"
             >
               {NAV.map((item) => {
-                const key = item.label.split('.')[1] as keyof typeof t.nav;
                 return (
                   <Link 
                     key={item.href} 
                     href={item.href} 
                     className="home2-nav-link text-sm font-medium text-white hover:text-gray-200 transition-colors px-3 py-2"
                   >
-                    {t.nav[key]}
+                    {navLabel(item.label)}
                   </Link>
                 );
               })}
@@ -374,7 +455,9 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
                   <img src="/dots.png" alt="Menu" />
                 </button>
                 <div className={`dropdown-menu ${dotsMenuOpen ? 'show' : ''}`}>
-                  {menuItems.map((item) => (
+                  {menuItems.map((item, idx) => {
+                    const label = t.menu[idx] ?? TRANSLATIONS.en.menu[idx] ?? item;
+                    return (
                     <div key={item.title} className="dropdown-item">
                       <Link href={item.href} onClick={() => setDotsMenuOpen(false)}>
                         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
@@ -382,13 +465,14 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
                             {item.icon}
                           </div>
                           <div style={{ flex: 1 }}>
-                            <div className="dropdown-item-title">{item.title}</div>
-                            <div className="dropdown-item-desc">{item.desc}</div>
+                            <div className="dropdown-item-title">{label.title}</div>
+                            <div className="dropdown-item-desc">{label.desc}</div>
                           </div>
                         </div>
                       </Link>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
@@ -462,13 +546,12 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => openSignIn()}
+              <Link
+                href="/join"
                 className="hidden sm:inline-block home2-subscribe rounded-full border border-white px-3 py-1 text-[13px] font-medium tracking-wide text-white transition-colors hover:bg-white hover:text-gray-900 sm:px-4 sm:py-1.5 sm:text-sm"
               >
                 {t.header.join}
-              </button>
+              </Link>
 
               <div className="hidden sm:block">
                 <Home2LanguageSwitcher />
@@ -504,7 +587,6 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
           <div className="md:hidden bg-black border-t border-gray-800">
             <nav className="px-4 py-4 space-y-2">
               {NAV.map((item) => {
-                const key = item.label.split('.')[1] as keyof typeof t.nav;
                 return (
                   <Link
                     key={item.href}
@@ -512,10 +594,25 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
                     className="block px-4 py-3 text-white hover:bg-gray-900 rounded-lg transition-colors"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    {t.nav[key]}
+                    {navLabel(item.label)}
                   </Link>
                 );
               })}
+              <div className="border-t border-gray-800 pt-2">
+                {menuItems.map((item, idx) => {
+                  const label = t.menu[idx] ?? TRANSLATIONS.en.menu[idx] ?? item;
+                  return (
+                    <Link
+                      key={item.title}
+                      href={item.href}
+                      className="block px-4 py-2.5 text-sm text-gray-300 hover:bg-gray-900 hover:text-white rounded-lg transition-colors"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      {label.title}
+                    </Link>
+                  );
+                })}
+              </div>
             </nav>
           </div>
         )}
@@ -553,7 +650,7 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
 
             {/* CTA Links */}
             <div className="hero-subtitle flex flex-col sm:flex-row gap-6 items-start">
-              <Link href="/patient/consultation/new">
+              <Link href="/cases/new">
                 <span 
                   className="inline-flex items-center text-lg font-bold transition-all duration-300 hover:opacity-80 group"
                   style={{
@@ -570,7 +667,7 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
                 </span>
               </Link>
 
-              <Link href="/patient/consultation/new">
+              <Link href="/consultation/new">
                 <span 
                   className="inline-flex items-center text-lg font-bold transition-all duration-300 hover:opacity-80 group"
                   style={{
@@ -623,16 +720,75 @@ export function Home2Shell({ children }: { children: React.ReactNode }) {
 
       <div className="admin-main-wrap flex-1">{children}</div>
 
-      <footer className="home2-footer" style={{ backgroundColor: '#000' }}>
-        <div style={{ filter: 'brightness(0) invert(1)' }}>
-          <BrandLogo href="/" variant="dark" text="Scriband" fontSize={32} fontWeight={700} />
+      <footer className="home2-footer" style={{ backgroundColor: '#000', padding: '3rem 1.25rem 2rem' }}>
+        <div
+          style={{
+            maxWidth: '1200px',
+            margin: '0 auto',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gap: '2.5rem',
+            paddingBottom: '2rem',
+            borderBottom: '1px solid rgba(255,255,255,0.12)',
+          }}
+        >
+          <div>
+            <div style={{ filter: 'brightness(0) invert(1)' }}>
+              <BrandLogo href="/" variant="dark" text="Scriband" fontSize={32} fontWeight={700} />
+            </div>
+            <p className="home2-footer__tagline" style={{ color: '#cccccc', maxWidth: '260px', lineHeight: 1.6 }}>
+              {t.footer.tagline}
+            </p>
+          </div>
+
+          <nav aria-label={t.footer.platform}>
+            <h3 style={{ color: '#7dd3d8', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 1rem' }}>
+              {t.footer.platform}
+            </h3>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              {menuItems.map((item, idx) => (
+                <li key={item.href}>
+                  <Link href={item.href} style={{ color: '#d1d5db', textDecoration: 'none', fontSize: '0.875rem' }}>
+                    {(t.menu[idx] ?? TRANSLATIONS.en.menu[idx] ?? item).title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label={t.footer.company}>
+            <h3 style={{ color: '#7dd3d8', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 1rem' }}>
+              {t.footer.company}
+            </h3>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <li><Link href="/about" style={{ color: '#d1d5db', textDecoration: 'none', fontSize: '0.875rem' }}>{t.nav.about}</Link></li>
+              <li><Link href="/services" style={{ color: '#d1d5db', textDecoration: 'none', fontSize: '0.875rem' }}>{t.footer.services}</Link></li>
+              <li><Link href="/blog" style={{ color: '#d1d5db', textDecoration: 'none', fontSize: '0.875rem' }}>{t.footer.blog}</Link></li>
+              <li><Link href="/contact" style={{ color: '#d1d5db', textDecoration: 'none', fontSize: '0.875rem' }}>{t.nav.contact}</Link></li>
+              <li><Link href="/join" style={{ color: '#d1d5db', textDecoration: 'none', fontSize: '0.875rem' }}>{t.header.join}</Link></li>
+            </ul>
+          </nav>
+
+          <nav aria-label={t.footer.legal}>
+            <h3 style={{ color: '#7dd3d8', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 1rem' }}>
+              {t.footer.legal}
+            </h3>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <li><Link href="/policies" style={{ color: '#d1d5db', textDecoration: 'none', fontSize: '0.875rem' }}>{t.footer.policies}</Link></li>
+              <li><Link href="/privacy" style={{ color: '#d1d5db', textDecoration: 'none', fontSize: '0.875rem' }}>{t.footer.privacy}</Link></li>
+              <li><Link href="/terms" style={{ color: '#d1d5db', textDecoration: 'none', fontSize: '0.875rem' }}>{t.footer.terms}</Link></li>
+              <li><Link href="/cookies" style={{ color: '#d1d5db', textDecoration: 'none', fontSize: '0.875rem' }}>{t.footer.cookies}</Link></li>
+              <li><Link href="/data-protection" style={{ color: '#d1d5db', textDecoration: 'none', fontSize: '0.875rem' }}>{t.footer.dataProtection}</Link></li>
+            </ul>
+          </nav>
         </div>
-        <p className="home2-footer__tagline" style={{ color: '#ffffff' }}>
-          {t.footer.tagline}
-        </p>
-        <p className="home2-footer__copy" style={{ color: '#ffffff' }}>
-          {t.footer.copyright}
-        </p>
+
+        <div style={{ maxWidth: '1200px', margin: '0 auto', paddingTop: '1.5rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+          <p className="home2-footer__copy" style={{ color: 'rgba(255,255,255,0.6)', margin: 0, fontSize: '0.85rem' }}>
+            {t.footer.copyright}
+          </p>
+          <p style={{ color: '#fca5a5', margin: 0, fontSize: '0.8rem' }}>{t.footer.emergency}</p>
+        </div>
       </footer>
     </div>
   );

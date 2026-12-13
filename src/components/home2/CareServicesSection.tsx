@@ -52,7 +52,7 @@ const categoryHrefs: Record<CategoryKey, string> = {
   urgentCare: '/doctors?specialty=urgent',
   therapy: '/doctors?specialty=therapy',
   primaryCare: '/doctors?specialty=primary',
-  diagnostics: '/patient/consultation/new',
+  diagnostics: '/consultation/new',
 };
 
 const categoryTitles: Record<CategoryKey, string> = {

@@ -236,6 +236,20 @@
 	filter: brightness(0) !important;
 }
 
+/* Medical portals reuse the admin header without browser-default link underlines. */
+.admin-shell header a.admin-nav-link {
+	white-space: nowrap;
+}
+
+.admin-shell button:disabled {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.admin-shell table {
+	border-collapse: collapse;
+}
+
 /* Wider main admin content — fills below the header */
 .admin-main-wrap {
 	flex: 1 1 auto;

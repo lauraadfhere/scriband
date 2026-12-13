@@ -1,5 +1,5 @@
 /**
- * Parse Server table schemas used by Libertta.Blog.
+ * Parse Server table schemas used by Scriband.Blog.
  *
  * Parse creates the class on first POST if it does not exist.
  * Keep this file as the source of truth for column names.

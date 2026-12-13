@@ -32,6 +32,7 @@
 		"@tailwindcss/vite": "^4.3.3",
 		"@types/react": "^19.2.18",
 		"@types/react-dom": "^19.2.4",
+		"concurrently": "^9.2.4",
 		"tailwindcss": "^4.3.3",
 		"wrangler": "4.88.0"
 	},
@@ -45,7 +46,10 @@
 		"cf-typegen": "wrangler types",
 		"check": "astro check",
 		"deploy": "astro build && wrangler deploy",
-		"dev": "astro dev --port 3000 --host",
+		"dev": "concurrently -k -n web,api -c cyan,magenta \"npm run dev:web\" \"npm run dev:api\"",
+		"dev:web": "astro dev --port 3000 --host",
+		"predev:api": "npm install --prefix backend --no-audit --no-fund",
+		"dev:api": "npm run start:dev --prefix backend",
 		"preview": "astro build && wrangler dev",
 		"start": "astro dev"
 	},

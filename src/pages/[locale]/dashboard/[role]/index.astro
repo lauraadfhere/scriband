@@ -1,0 +1,16 @@
+---
+import AdminLayout from "../../../../layouts/AdminLayout.astro";
+import { MedicalPortal } from "../../../../components/portal/MedicalPortal";
+import { resolveLocaleParam } from "../../../../i18n/paths";
+
+export const prerender = false;
+
+const locale = resolveLocaleParam(Astro.params.locale);
+const role = ["patient", "doctor", "admin"].includes(Astro.params.role || "")
+	? (Astro.params.role as "patient" | "doctor" | "admin")
+	: "patient";
+---
+
+<AdminLayout locale={locale} titleKey="nav.dashboard">
+	<MedicalPortal role={role} client:only="react" />
+</AdminLayout>

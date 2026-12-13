@@ -22,7 +22,7 @@ export function recordVisit(href: string, title: string) {
   if (!href || href.includes('/admin') || href.includes('/space') || href.includes('/login')) return;
 
   const next: VisitRecord[] = [
-    { href, title: title.replace(/\s*·\s*Libertta.*$/i, '').trim() || title, at: new Date().toISOString() },
+    { href, title: title.replace(/\s*·\s*Scriband.*$/i, '').trim() || title, at: new Date().toISOString() },
     ...readVisitHistory().filter((row) => row.href !== href),
   ].slice(0, 40);
 

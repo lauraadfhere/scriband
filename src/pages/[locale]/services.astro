@@ -1,0 +1,12 @@
+---
+import ServicesPage from "../../views/ServicesPage.astro";
+import { localeStaticPaths, resolveLocaleParam } from "../../i18n/paths";
+
+export function getStaticPaths() {
+	return localeStaticPaths();
+}
+
+const locale = resolveLocaleParam(Astro.params.locale);
+---
+
+<ServicesPage locale={locale} />

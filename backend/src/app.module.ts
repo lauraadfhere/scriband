@@ -16,6 +16,9 @@ import { AiClinicalModule } from './ai/ai-clinical.module';
 import { AuditModule } from './audit/audit.module';
 import { RecordsModule } from './records/records.module';
 import { ReviewsModule } from './reviews/reviews.module';
+import { AppointmentsModule } from './appointments/appointments.module';
+import { PrivacyModule } from './privacy/privacy.module';
+import { GlobalModule } from './global/global.module';
 
 @Module({
   imports: [
@@ -42,6 +45,9 @@ import { ReviewsModule } from './reviews/reviews.module';
     AuditModule,
     RecordsModule,
     ReviewsModule,
+    AppointmentsModule,
+    PrivacyModule,
+    GlobalModule,
   ],
   controllers: [AppController],
   providers: [AppService],

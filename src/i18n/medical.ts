@@ -1,0 +1,127 @@
+import type { Locale } from './locales';
+
+const en = {
+	requestDiagnosis: 'Request Diagnosis',
+	findDoctors: 'Find Doctors',
+	myConsultations: 'My Consultations',
+	overview: 'Overview',
+	appointments: 'Appointments',
+	consultations: 'Consultations',
+	healthRecords: 'Health records',
+	schedule: 'Schedule',
+	diagnosticCases: 'Diagnostic cases',
+	patients: 'Patients',
+	doctors: 'Doctors',
+	verification: 'Verification',
+	patientPortal: 'Patient portal',
+	doctorPortal: 'Doctor portal',
+	clinicalAdmin: 'Clinical administration',
+	healthSite: 'Health site',
+	signOut: 'Sign out',
+	refresh: 'Refresh',
+	secureAccess: 'Secure access',
+	email: 'Email',
+	password: 'Password',
+	signIn: 'Sign in securely',
+	directoryEyebrow: 'Verified clinical network',
+	directoryTitle: 'Find the right doctor for your diagnostic case',
+	directoryDescription: 'Browse verified clinicians, compare specialties, and start a secure remote diagnostic request through your patient portal.',
+	directorySearch: 'Search by doctor or specialty',
+	noDoctors: 'No verified doctors match this search.',
+	requestButton: 'Request diagnosis',
+	patientOperations: 'Patient and doctor operations',
+	submitCase: 'Submit Case',
+	requestConsultation: 'Request Consultation',
+	myCases: 'My cases',
+	caseDetail: 'Case detail',
+	uploadDocuments: 'Upload documents',
+	reason: 'Reason for consultation',
+	preferredDate: 'Preferred date and time',
+	consultationMode: 'Consultation mode',
+	modeVideo: 'Video',
+	modeAudio: 'Audio',
+	modeChat: 'Chat',
+	chooseDoctor: 'Choose a doctor',
+	manualReview: 'Manual review (auto-assign)',
+	consents: 'Consents',
+	submitRequest: 'Submit request',
+	records: 'Records',
+	prescriptions: 'Prescriptions',
+	labResults: 'Lab results',
+	upcoming: 'Upcoming',
+	past: 'Past',
+	cancelAppointment: 'Cancel',
+	reschedule: 'Reschedule',
+	assistant: 'AI Health Assistant',
+	assistantIntro: 'Ask for guidance or help navigating the platform. The assistant never diagnoses or prescribes.',
+	privacySecurity: 'Privacy & Security',
+	globalCare: 'Global Care',
+	join: 'Join',
+	createAccount: 'Create account',
+	firstName: 'First name',
+	lastName: 'Last name',
+	alreadyAccount: 'Already have an account?',
+	needAccount: 'Need an account?',
+	signInRequired: 'Sign in to continue',
+	emergencyNotice: 'If this is an emergency, call your local emergency services immediately.',
+	viewProfile: 'View profile',
+	bookConsultation: 'Book a consultation',
+	exportData: 'Export my data',
+	accessLog: 'Access history',
+	deleteAccount: 'Request account deletion',
+	country: 'Country',
+	language: 'Language',
+	selectCountry: 'Select your country',
+	experience: 'years of experience',
+	onlineCare: 'Online care',
+	track: 'Track',
+	status: 'Status',
+	files: 'Files',
+	report: 'Report',
+	payNow: 'Pay now',
+	close: 'Close',
+	loading: 'Loading…',
+	backHome: 'Back to home',
+	demoAccounts: 'Demo accounts',
+} as const;
+
+export type MedicalKey = keyof typeof en;
+type Dictionary = Partial<Record<MedicalKey, string>>;
+
+const dictionaries: Record<Locale, Dictionary> = {
+	en,
+	fr: {
+		requestDiagnosis: 'Demander un diagnostic', findDoctors: 'Trouver des médecins', myConsultations: 'Mes consultations', overview: 'Aperçu', appointments: 'Rendez-vous', consultations: 'Consultations', healthRecords: 'Dossiers médicaux', schedule: 'Planning', diagnosticCases: 'Cas diagnostiques', patients: 'Patients', doctors: 'Médecins', verification: 'Vérification', patientPortal: 'Portail patient', doctorPortal: 'Portail médecin', clinicalAdmin: 'Administration clinique', healthSite: 'Site santé', signOut: 'Déconnexion', refresh: 'Actualiser', secureAccess: 'Accès sécurisé', email: 'E-mail', password: 'Mot de passe', signIn: 'Se connecter en toute sécurité', directoryEyebrow: 'Réseau clinique vérifié', directoryTitle: 'Trouvez le médecin adapté à votre diagnostic', directoryDescription: 'Consultez les médecins vérifiés, comparez les spécialités et démarrez une demande de diagnostic à distance sécurisée.', directorySearch: 'Rechercher par médecin ou spécialité', noDoctors: 'Aucun médecin vérifié ne correspond à cette recherche.', requestButton: 'Demander un diagnostic', patientOperations: 'Gestion des patients et des médecins',
+		submitCase: 'Soumettre un cas', requestConsultation: 'Demander une consultation', myCases: 'Mes cas', caseDetail: 'Détail du cas', uploadDocuments: 'Téléverser des documents', reason: 'Motif de la consultation', preferredDate: 'Date et heure souhaitées', consultationMode: 'Mode de consultation', modeVideo: 'Vidéo', modeAudio: 'Audio', modeChat: 'Chat', chooseDoctor: 'Choisir un médecin', manualReview: 'Revue manuelle (attribution automatique)', consents: 'Consentements', submitRequest: 'Envoyer la demande', records: 'Dossiers', prescriptions: 'Ordonnances', labResults: 'Résultats de laboratoire', upcoming: 'À venir', past: 'Passés', cancelAppointment: 'Annuler', reschedule: 'Reprogrammer', assistant: 'Assistant santé IA', assistantIntro: 'Demandez des conseils ou de l\'aide pour naviguer. L\'assistant ne diagnostique ni ne prescrit jamais.', privacySecurity: 'Confidentialité et sécurité', globalCare: 'Soins internationaux', join: 'Rejoindre', createAccount: 'Créer un compte', firstName: 'Prénom', lastName: 'Nom', alreadyAccount: 'Vous avez déjà un compte ?', needAccount: 'Besoin d\'un compte ?', signInRequired: 'Connectez-vous pour continuer', emergencyNotice: 'En cas d\'urgence, appelez immédiatement les services d\'urgence locaux.', viewProfile: 'Voir le profil', bookConsultation: 'Prendre rendez-vous', exportData: 'Exporter mes données', accessLog: 'Historique d\'accès', deleteAccount: 'Demander la suppression du compte', country: 'Pays', language: 'Langue', selectCountry: 'Sélectionnez votre pays', experience: 'années d\'expérience', onlineCare: 'Soins en ligne', track: 'Suivre', status: 'Statut', files: 'Fichiers', report: 'Rapport', payNow: 'Payer maintenant', close: 'Fermer', loading: 'Chargement…', backHome: 'Retour à l\'accueil', demoAccounts: 'Comptes démo',
+	},
+	es: {
+		requestDiagnosis: 'Solicitar diagnóstico', findDoctors: 'Buscar médicos', myConsultations: 'Mis consultas', overview: 'Resumen', appointments: 'Citas', consultations: 'Consultas', healthRecords: 'Historial médico', schedule: 'Agenda', diagnosticCases: 'Casos diagnósticos', patients: 'Pacientes', doctors: 'Médicos', verification: 'Verificación', patientPortal: 'Portal del paciente', doctorPortal: 'Portal médico', clinicalAdmin: 'Administración clínica', healthSite: 'Sitio de salud', signOut: 'Cerrar sesión', refresh: 'Actualizar', secureAccess: 'Acceso seguro', email: 'Correo electrónico', password: 'Contraseña', signIn: 'Iniciar sesión de forma segura', directoryEyebrow: 'Red clínica verificada', directoryTitle: 'Encuentra al médico adecuado para tu diagnóstico', directoryDescription: 'Explora médicos verificados, compara especialidades e inicia una solicitud de diagnóstico remoto segura.', directorySearch: 'Buscar por médico o especialidad', noDoctors: 'Ningún médico verificado coincide con la búsqueda.', requestButton: 'Solicitar diagnóstico', patientOperations: 'Gestión de pacientes y médicos',
+	},
+	de: {
+		requestDiagnosis: 'Diagnose anfragen', findDoctors: 'Ärzte finden', myConsultations: 'Meine Konsultationen', overview: 'Übersicht', appointments: 'Termine', consultations: 'Konsultationen', healthRecords: 'Gesundheitsakten', schedule: 'Zeitplan', diagnosticCases: 'Diagnosefälle', patients: 'Patienten', doctors: 'Ärzte', verification: 'Verifizierung', patientPortal: 'Patientenportal', doctorPortal: 'Ärzteportal', clinicalAdmin: 'Klinische Verwaltung', healthSite: 'Gesundheitsseite', signOut: 'Abmelden', refresh: 'Aktualisieren', secureAccess: 'Sicherer Zugang', email: 'E-Mail', password: 'Passwort', signIn: 'Sicher anmelden', directoryEyebrow: 'Verifiziertes klinisches Netzwerk', directoryTitle: 'Finden Sie den richtigen Arzt für Ihren Diagnosefall', directoryDescription: 'Durchsuchen Sie verifizierte Ärzte und starten Sie eine sichere Ferndiagnose.', directorySearch: 'Nach Arzt oder Fachgebiet suchen', noDoctors: 'Keine passenden verifizierten Ärzte gefunden.', requestButton: 'Diagnose anfragen', patientOperations: 'Patienten- und Ärzteverwaltung',
+	},
+	ar: {
+		requestDiagnosis: 'طلب تشخيص', findDoctors: 'البحث عن أطباء', myConsultations: 'استشاراتي', overview: 'نظرة عامة', appointments: 'المواعيد', consultations: 'الاستشارات', healthRecords: 'السجلات الصحية', schedule: 'الجدول', diagnosticCases: 'حالات التشخيص', patients: 'المرضى', doctors: 'الأطباء', verification: 'التحقق', patientPortal: 'بوابة المريض', doctorPortal: 'بوابة الطبيب', clinicalAdmin: 'الإدارة السريرية', healthSite: 'الموقع الصحي', signOut: 'تسجيل الخروج', refresh: 'تحديث', secureAccess: 'دخول آمن', email: 'البريد الإلكتروني', password: 'كلمة المرور', signIn: 'تسجيل الدخول بأمان', directoryEyebrow: 'شبكة طبية موثقة', directoryTitle: 'اعثر على الطبيب المناسب لحالتك التشخيصية', directoryDescription: 'تصفح الأطباء الموثقين وقارن التخصصات وابدأ طلب تشخيص عن بعد بشكل آمن.', directorySearch: 'البحث باسم الطبيب أو التخصص', noDoctors: 'لا يوجد أطباء موثقون مطابقون للبحث.', requestButton: 'طلب تشخيص', patientOperations: 'إدارة المرضى والأطباء',
+		submitCase: 'تقديم الحالة', requestConsultation: 'طلب استشارة', myCases: 'حالاتي', caseDetail: 'تفاصيل الحالة', uploadDocuments: 'تحميل المستندات', reason: 'سبب الاستشارة', preferredDate: 'التاريخ والوقت المفضلان', consultationMode: 'طريقة الاستشارة', modeVideo: 'فيديو', modeAudio: 'صوت', modeChat: 'محادثة', chooseDoctor: 'اختر طبيبًا', manualReview: 'مراجعة يدوية (تعيين تلقائي)', consents: 'الموافقات', submitRequest: 'إرسال الطلب', records: 'السجلات', prescriptions: 'الوصفات الطبية', labResults: 'نتائج المختبر', upcoming: 'القادمة', past: 'السابقة', cancelAppointment: 'إلغاء', reschedule: 'إعادة جدولة', assistant: 'المساعد الصحي الذكي', assistantIntro: 'اطلب الإرشاد أو المساعدة في التنقل في المنصة. لا يقوم المساعد بالتشخيص أو الوصف أبدًا.', privacySecurity: 'الخصوصية والأمان', globalCare: 'الرعاية العالمية', join: 'انضم', createAccount: 'إنشاء حساب', firstName: 'الاسم الأول', lastName: 'اسم العائلة', alreadyAccount: 'لديك حساب بالفعل؟', needAccount: 'تحتاج إلى حساب؟', signInRequired: 'سجّل الدخول للمتابعة', emergencyNotice: 'إذا كانت هذه حالة طارئة، اتصل بخدمات الطوارئ المحلية فورًا.', viewProfile: 'عرض الملف الشخصي', bookConsultation: 'احجز استشارة', exportData: 'تصدير بياناتي', accessLog: 'سجل الوصول', deleteAccount: 'طلب حذف الحساب', country: 'البلد', language: 'اللغة', selectCountry: 'اختر بلدك', experience: 'سنوات من الخبرة', onlineCare: 'رعاية عبر الإنترنت', track: 'تتبع', status: 'الحالة', files: 'الملفات', report: 'التقرير', payNow: 'ادفع الآن', close: 'إغلاق', loading: 'جارٍ التحميل…', backHome: 'العودة إلى الرئيسية', demoAccounts: 'حسابات تجريبية',
+	},
+	pt: {
+		requestDiagnosis: 'Solicitar diagnóstico', findDoctors: 'Encontrar médicos', myConsultations: 'Minhas consultas', overview: 'Visão geral', appointments: 'Consultas agendadas', consultations: 'Consultas', healthRecords: 'Registros de saúde', schedule: 'Agenda', diagnosticCases: 'Casos diagnósticos', patients: 'Pacientes', doctors: 'Médicos', verification: 'Verificação', patientPortal: 'Portal do paciente', doctorPortal: 'Portal médico', clinicalAdmin: 'Administração clínica', healthSite: 'Site de saúde', signOut: 'Sair', refresh: 'Atualizar', secureAccess: 'Acesso seguro', email: 'E-mail', password: 'Senha', signIn: 'Entrar com segurança', directoryEyebrow: 'Rede clínica verificada', directoryTitle: 'Encontre o médico certo para seu diagnóstico', directoryDescription: 'Conheça médicos verificados, compare especialidades e inicie um diagnóstico remoto seguro.', directorySearch: 'Buscar por médico ou especialidade', noDoctors: 'Nenhum médico verificado corresponde à busca.', requestButton: 'Solicitar diagnóstico', patientOperations: 'Gestão de pacientes e médicos',
+	},
+	ru: {
+		requestDiagnosis: 'Запросить диагностику', findDoctors: 'Найти врачей', myConsultations: 'Мои консультации', overview: 'Обзор', appointments: 'Приёмы', consultations: 'Консультации', healthRecords: 'Медицинские записи', schedule: 'Расписание', diagnosticCases: 'Диагностические случаи', patients: 'Пациенты', doctors: 'Врачи', verification: 'Проверка', patientPortal: 'Портал пациента', doctorPortal: 'Портал врача', clinicalAdmin: 'Клиническое управление', healthSite: 'Сайт здоровья', signOut: 'Выйти', refresh: 'Обновить', secureAccess: 'Безопасный доступ', email: 'Эл. почта', password: 'Пароль', signIn: 'Безопасный вход', directoryEyebrow: 'Проверенная клиническая сеть', directoryTitle: 'Найдите подходящего врача для диагностики', directoryDescription: 'Просматривайте проверенных врачей и начинайте защищённую удалённую диагностику.', directorySearch: 'Поиск по врачу или специальности', noDoctors: 'Подходящие проверенные врачи не найдены.', requestButton: 'Запросить диагностику', patientOperations: 'Управление пациентами и врачами',
+	},
+	zh: {
+		requestDiagnosis: '申请诊断', findDoctors: '查找医生', myConsultations: '我的会诊', overview: '概览', appointments: '预约', consultations: '会诊', healthRecords: '健康记录', schedule: '日程', diagnosticCases: '诊断病例', patients: '患者', doctors: '医生', verification: '验证', patientPortal: '患者门户', doctorPortal: '医生门户', clinicalAdmin: '临床管理', healthSite: '健康网站', signOut: '退出', refresh: '刷新', secureAccess: '安全访问', email: '电子邮件', password: '密码', signIn: '安全登录', directoryEyebrow: '认证医疗网络', directoryTitle: '为您的诊断病例找到合适的医生', directoryDescription: '浏览认证医生、比较专业，并安全发起远程诊断申请。', directorySearch: '按医生或专业搜索', noDoctors: '没有符合搜索条件的认证医生。', requestButton: '申请诊断', patientOperations: '患者和医生管理',
+	},
+	ja: {
+		requestDiagnosis: '診断を依頼', findDoctors: '医師を探す', myConsultations: '相談履歴', overview: '概要', appointments: '予約', consultations: '相談', healthRecords: '健康記録', schedule: '予定', diagnosticCases: '診断ケース', patients: '患者', doctors: '医師', verification: '確認', patientPortal: '患者ポータル', doctorPortal: '医師ポータル', clinicalAdmin: '臨床管理', healthSite: '健康サイト', signOut: 'ログアウト', refresh: '更新', secureAccess: '安全なアクセス', email: 'メール', password: 'パスワード', signIn: '安全にログイン', directoryEyebrow: '認証済み医療ネットワーク', directoryTitle: '診断ケースに適した医師を見つける', directoryDescription: '認証済み医師と専門分野を比較し、安全な遠隔診断を開始できます。', directorySearch: '医師名または専門分野で検索', noDoctors: '条件に一致する認証済み医師はいません。', requestButton: '診断を依頼', patientOperations: '患者・医師管理',
+	},
+	hi: {
+		requestDiagnosis: 'निदान का अनुरोध करें', findDoctors: 'डॉक्टर खोजें', myConsultations: 'मेरे परामर्श', overview: 'अवलोकन', appointments: 'अपॉइंटमेंट', consultations: 'परामर्श', healthRecords: 'स्वास्थ्य रिकॉर्ड', schedule: 'कार्यक्रम', diagnosticCases: 'निदान मामले', patients: 'मरीज़', doctors: 'डॉक्टर', verification: 'सत्यापन', patientPortal: 'मरीज़ पोर्टल', doctorPortal: 'डॉक्टर पोर्टल', clinicalAdmin: 'नैदानिक प्रशासन', healthSite: 'स्वास्थ्य साइट', signOut: 'साइन आउट', refresh: 'रीफ़्रेश', secureAccess: 'सुरक्षित पहुँच', email: 'ईमेल', password: 'पासवर्ड', signIn: 'सुरक्षित साइन इन', directoryEyebrow: 'सत्यापित क्लिनिकल नेटवर्क', directoryTitle: 'अपने निदान मामले के लिए सही डॉक्टर खोजें', directoryDescription: 'सत्यापित डॉक्टर देखें, विशेषज्ञताओं की तुलना करें और सुरक्षित दूरस्थ निदान शुरू करें।', directorySearch: 'डॉक्टर या विशेषज्ञता से खोजें', noDoctors: 'खोज से मेल खाने वाला कोई सत्यापित डॉक्टर नहीं है।', requestButton: 'निदान का अनुरोध करें', patientOperations: 'मरीज़ और डॉक्टर प्रबंधन',
+	},
+};
+
+export function medicalT(locale: Locale | string | undefined, key: MedicalKey): string {
+	const dictionary = dictionaries[(locale || 'en') as Locale] || dictionaries.en;
+	return dictionary[key] || en[key];
+}

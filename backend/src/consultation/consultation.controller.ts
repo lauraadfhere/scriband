@@ -10,6 +10,7 @@ import {
   UseInterceptors,
   UploadedFiles,
   BadRequestException,
+  Query,
   Res,
   StreamableFile,
 } from '@nestjs/common';
@@ -49,6 +50,23 @@ export class ConsultationController {
   @Get('requests/:id')
   async getRequest(@Param('id') id: string, @Request() req) {
     return this.consultationService.getRequestById(id, req.user.userId, req.user.role);
+  }
+
+  @Get('requests/:id/messages')
+  async getMessages(@Param('id') id: string, @Request() req) {
+    return this.consultationService.getMessages(id, req.user.userId, req.user.role);
+  }
+
+  @Post('requests/:id/messages')
+  async postMessage(
+    @Param('id') id: string,
+    @Body() body: { body?: string; attachmentFileId?: string },
+    @Request() req,
+  ) {
+    const text = (body?.body || '').trim();
+    if (!text) throw new BadRequestException('Message body is required');
+    if (text.length > 4000) throw new BadRequestException('Message too long');
+    return this.consultationService.postMessage(id, req.user.userId, req.user.role, text, body.attachmentFileId);
   }
 
   @Post('requests/:id/respond')
@@ -154,8 +172,10 @@ export class ConsultationController {
       const allowed = [
         'application/pdf',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/msword',
         'image/jpeg',
         'image/png',
+        'image/webp',
       ];
       cb(null, allowed.includes(file.mimetype));
     },
@@ -170,6 +190,7 @@ export class ConsultationController {
     const results: Array<{
       success: boolean;
       fileId: string;
+      trackingId: string;
       fileName: string;
       encrypted: boolean;
       size: number;
@@ -190,6 +211,7 @@ export class ConsultationController {
   async downloadFile(
     @Param('fileId') fileId: string,
     @Request() req,
+    @Query('inline') inline: string,
     @Res({ passthrough: true }) res: Response,
   ) {
     const file = await this.consultationService.downloadEncryptedFile(
@@ -197,9 +219,15 @@ export class ConsultationController {
       req.user.userId,
       req.user.role,
     );
+    const fileType = file.fileType || 'application/octet-stream';
+    // Inline preview only for content types a browser can safely render
+    const previewable =
+      fileType === 'application/pdf' || fileType.startsWith('image/') || fileType === 'text/plain';
+    const disposition = inline === '1' && previewable ? 'inline' : 'attachment';
     res.set({
-      'Content-Type': file.fileType || 'application/octet-stream',
-      'Content-Disposition': `attachment; filename="${encodeURIComponent(file.fileName)}"`,
+      'Content-Type': fileType,
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Disposition': `${disposition}; filename="${encodeURIComponent(file.fileName)}"; filename*=UTF-8''${encodeURIComponent(file.fileName)}`,
     });
     return new StreamableFile(file.buffer);
   }

@@ -71,7 +71,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <BrandLogo
             href="/admin"
             variant="dark"
-            text="Libertta"
+            text="Scriband"
             fontSize={36}
             fontWeight={700}
             priority

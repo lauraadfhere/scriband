@@ -205,3 +205,4 @@ dist
 # Prefer yarn — keep yarn.lock, ignore npm lockfile
 package-lock.json
 npm-shrinkwrap.json
+%TEMP%*

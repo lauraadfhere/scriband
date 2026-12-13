@@ -1,5 +1,6 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
+import PageLoader from "../components/PageLoader.astro";
 import { DEFAULT_LOCALE, getDir, type Locale } from "../i18n/locales";
 import { pageTitle } from "../i18n/title";
 import type { UiKey } from "../i18n/ui";
@@ -19,12 +20,13 @@ const dir = getDir(locale);
 	<head>
 		<BaseHead
 			title={pageTitle(locale, Astro.props.titleKey ?? "nav.dashboard")}
-			description="Admin dashboard"
+			description="Secure healthcare portal"
 			locale={locale}
 			noindex={true}
 		/>
 	</head>
 	<body class="admin-react-root bg-gray-50 min-h-screen">
+		<PageLoader />
 		<slot />
 	</body>
 </html>

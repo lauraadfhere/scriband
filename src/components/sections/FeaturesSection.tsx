@@ -17,7 +17,7 @@ const services = [
   {
     key: 'consultation' as const,
     icon: Video,
-    href: '/patient/consultation/new',
+    href: '/patient/portal',
   },
   {
     key: 'appointments' as const,
@@ -27,7 +27,7 @@ const services = [
   {
     key: 'records' as const,
     icon: FileText,
-    href: '/patient/medical-records',
+    href: '/patient/portal',
   },
   {
     key: 'laboratory' as const,
@@ -99,7 +99,7 @@ export function FeaturesSection() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-4">
-          <Link href="/patient/consultation/new">
+          <Link href="/patient/portal">
             <Button
               size="lg"
               className="bg-[#0066cc] hover:bg-[#0052a3] text-white px-7 py-3 rounded-full font-semibold"
@@ -108,7 +108,7 @@ export function FeaturesSection() {
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
           </Link>
-          <Link href="/register">
+          <Link href="/patient/portal">
             <Button
               size="lg"
               variant="outline"

@@ -1,0 +1,15 @@
+---
+import AdminLayout from "../../../../layouts/AdminLayout.astro";
+import { MedicalPortal } from "../../../../components/portal/MedicalPortal";
+import { localeStaticPaths, resolveLocaleParam } from "../../../../i18n/paths";
+
+export function getStaticPaths() {
+	return localeStaticPaths();
+}
+
+const locale = resolveLocaleParam(Astro.params.locale);
+---
+
+<AdminLayout locale={locale}>
+	<MedicalPortal role="doctor" client:only="react" />
+</AdminLayout>

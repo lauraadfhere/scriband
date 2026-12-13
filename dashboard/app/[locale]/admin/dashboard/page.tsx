@@ -118,7 +118,7 @@ export default function AdminDashboard() {
   // Generate sample analytics data if not provided by backend
   const generateAnalyticsData = () => {
     const days = dateRange === '7d' ? 7 : dateRange === '30d' ? 30 : 90;
-    const postsData = Array.from({ length: days }, (_, i) => ({
+    const consultationsData = Array.from({ length: days }, (_, i) => ({
       date: new Date(Date.now() - (days - i) * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
@@ -126,31 +126,24 @@ export default function AdminDashboard() {
       value: Math.floor(Math.random() * 50) + 10,
     }));
 
-    const commentsData = Array.from({ length: days }, (_, i) => ({
+    const appointmentsData = Array.from({ length: days }, (_, i) => ({
       date: new Date(Date.now() - (days - i) * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
       }),
-      value: Math.floor(Math.random() * 150) + 20,
+      value: Math.floor(Math.random() * 40) + 15,
     }));
 
-    return { postsData, commentsData };
+    return { consultationsData, appointmentsData };
   };
 
-  const { postsData, commentsData } = generateAnalyticsData();
+  const { consultationsData, appointmentsData } = generateAnalyticsData();
 
   const stats = [
-    { label: 'Total Users', value: data?.stats?.totalUsers ?? '—', icon: Users },
+    { label: 'Total Patients', value: data?.stats?.totalPatients ?? '—', icon: Users },
     { label: 'Active Doctors', value: data?.stats?.activeDoctors ?? '—', icon: Stethoscope },
-    {
-      label: 'Monthly Revenue',
-      value:
-        data?.stats?.monthlyRevenue != null
-          ? `$${Number(data.stats.monthlyRevenue).toLocaleString()}`
-          : '—',
-      icon: DollarSign,
-    },
-    { label: 'Consultations', value: data?.stats?.consultations ?? '—', icon: Activity },
+    { label: 'Consultations', value: data?.stats?.totalConsultations ?? '—', icon: Activity },
+    { label: 'Diagnoses', value: data?.stats?.totalDiagnoses ?? '—', icon: FileText },
   ];
 
   const quickActions = [
@@ -161,9 +154,10 @@ export default function AdminDashboard() {
   ];
 
   const contentTypeData = [
-    { name: 'Posts', value: data?.stats?.totalPosts ?? Math.floor(Math.random() * 200) + 50 },
-    { name: 'Comments', value: data?.stats?.totalComments ?? Math.floor(Math.random() * 500) + 100 },
-    { name: 'Articles', value: data?.stats?.totalArticles ?? Math.floor(Math.random() * 100) + 20 },
+    { name: 'Patients', value: data?.stats?.totalPatients ?? Math.floor(Math.random() * 500) + 200 },
+    { name: 'Doctors', value: data?.stats?.totalDoctors ?? Math.floor(Math.random() * 100) + 30 },
+    { name: 'Consultations', value: data?.stats?.totalConsultations ?? Math.floor(Math.random() * 300) + 100 },
+    { name: 'Diagnoses', value: data?.stats?.totalDiagnoses ?? Math.floor(Math.random() * 250) + 80 },
   ];
 
   return (
@@ -253,23 +247,23 @@ export default function AdminDashboard() {
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
                   <TrendingUp className="h-4 w-4 text-teal-600" />
-                  Posts & Activity
+                  Consultations Trend
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <SimpleLineChart data={postsData} label="Daily Posts" />
+                <SimpleLineChart data={consultationsData} label="Daily Consultations" />
               </CardContent>
             </Card>
 
             <Card className="border-gray-100 shadow-sm">
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <MessageCircle className="h-4 w-4 text-blue-600" />
-                  Comments Trend
+                  <Calendar className="h-4 w-4 text-blue-600" />
+                  Appointments Trend
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <SimpleLineChart data={commentsData} label="Daily Comments" />
+                <SimpleLineChart data={appointmentsData} label="Daily Appointments" />
               </CardContent>
             </Card>
           </div>
@@ -278,39 +272,39 @@ export default function AdminDashboard() {
             <Card className="border-gray-100 shadow-sm">
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-green-600" />
-                  Content Overview
+                  <Activity className="h-4 w-4 text-green-600" />
+                  Platform Overview
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <SimpleBarChart data={contentTypeData} label="Content Distribution" />
+                <SimpleBarChart data={contentTypeData} label="Healthcare Metrics" />
               </CardContent>
             </Card>
 
             <Card className="border-gray-100 shadow-sm">
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-purple-600" />
-                  Engagement Stats
+                  <FileText className="h-4 w-4 text-purple-600" />
+                  Daily Averages
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                  <span className="text-sm text-gray-600">Avg. Posts/Day</span>
+                  <span className="text-sm text-gray-600">Avg. Consultations/Day</span>
                   <span className="font-semibold text-gray-900">
-                    {(postsData.reduce((sum, d) => sum + d.value, 0) / postsData.length).toFixed(1)}
+                    {(consultationsData.reduce((sum, d) => sum + d.value, 0) / consultationsData.length).toFixed(1)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                  <span className="text-sm text-gray-600">Avg. Comments/Day</span>
+                  <span className="text-sm text-gray-600">Avg. Appointments/Day</span>
                   <span className="font-semibold text-gray-900">
-                    {(commentsData.reduce((sum, d) => sum + d.value, 0) / commentsData.length).toFixed(1)}
+                    {(appointmentsData.reduce((sum, d) => sum + d.value, 0) / appointmentsData.length).toFixed(1)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
                   <span className="text-sm text-gray-600">Peak Activity Day</span>
                   <span className="font-semibold text-gray-900">
-                    {postsData.reduce((max, d) => (d.value > max.value ? d : max)).date}
+                    {consultationsData.reduce((max, d) => (d.value > max.value ? d : max)).date}
                   </span>
                 </div>
               </CardContent>

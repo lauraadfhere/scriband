@@ -68,13 +68,13 @@ export function SubscribeModal({ isOpen, onClose }: SubscribeModalProps) {
             <div className="mt-4">
               <h2 className="mb-4 text-3xl font-bold text-gray-900">Stay Connected</h2>
               <p className="mb-6 leading-relaxed text-gray-600">
-                Get the latest news, stories, and updates from Libertta.
+                Get the latest news, stories, and updates from Scriband.
               </p>
 
               {isSuccess ? (
                 <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-center">
                   <p className="font-semibold text-green-800">Successfully subscribed!</p>
-                  <p className="mt-1 text-sm text-green-600">Welcome to Libertta</p>
+                  <p className="mt-1 text-sm text-green-600">Welcome to Scriband</p>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">

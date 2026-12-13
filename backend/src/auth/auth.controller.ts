@@ -30,7 +30,9 @@ export class AuthController {
   ) {
     const firstName = body.firstName || body.profile?.firstName || '';
     const lastName = body.lastName || body.profile?.lastName || '';
-    const role = body.role || UserRole.PATIENT;
+    // Public registration must never grant privileged roles. Doctors and
+    // administrators require a protected provisioning workflow.
+    const role = UserRole.PATIENT;
     return await this.authService.register(
       body.email,
       body.password,
