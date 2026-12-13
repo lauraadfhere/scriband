@@ -1,0 +1,34 @@
+{
+	"name": "scriband-api",
+	"main": "container-worker/index.js",
+	"compatibility_date": "2025-10-08",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": {
+		"enabled": true
+	},
+	"containers": [
+		{
+			"class_name": "ApiContainer",
+			"scheduling_policy": "durable_object",
+			"images": {
+				"base": {
+					"dockerfile": "./Dockerfile"
+				}
+			}
+		}
+	],
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "API_CONTAINER",
+				"class_name": "ApiContainer"
+			}
+		]
+	},
+	"exports": {
+		"ApiContainer": {
+			"type": "durable-object",
+			"storage": "sqlite"
+		}
+	}
+}
