@@ -9,17 +9,32 @@ async function bootstrap() {
 
   const allowedOrigins = (
     process.env.CORS_ORIGINS ||
-    `${process.env.FRONTEND_URL || 'http://localhost:3000'},http://localhost:3000,http://localhost:3001,https://scriband.health,https://www.scriband.health`
+    `${process.env.FRONTEND_URL || 'http://localhost:3000'},http://localhost:3000,http://localhost:3001,https://scriband.health,https://www.scriband.health,https://scriband.cquesenberry5.workers.dev`
   )
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+  // Deployed Worker + tunnel domains used to expose this API publicly
+  const allowedPatterns = [
+    /^https:\/\/[a-z0-9-]+\.workers\.dev$/,
+    /^https:\/\/[a-z0-9-]+\.pages\.dev$/,
+    /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/,
+    /^https:\/\/[a-z0-9-]+\.loca\.lt$/,
+  ];
+
   app.enableCors({
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+      // Non-browser requests (curl, health checks) carry no Origin
+      if (!origin || allowedOrigins.includes(origin) || allowedPatterns.some((re) => re.test(origin))) {
+        callback(null, true);
+      } else {
+        callback(new Error(`Origin ${origin} not allowed by CORS`));
+      }
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Bypass-Tunnel-Reminder'],
     exposedHeaders: ['Content-Disposition'],
   });
 
